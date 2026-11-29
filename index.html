@@ -249,6 +249,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 .form input[type=text],.form input[type=time],.form select{
   font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:9px 11px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;width:100%;
 }
+.timepick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.form .timepick select{padding:9px 6px}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .icons{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .icons label{display:block}
@@ -386,7 +388,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     </div>
     <div class="two">
       <label>开始时间
-        <input type="time" id="fTime">
+        <span class="timepick" id="fTime"></span>
       </label>
       <label>时长
         <input type="text" id="fDur" maxlength="10" placeholder="比如：1小时" autocomplete="off">
@@ -414,7 +416,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     </label>
     <div class="two">
       <label>开始时间
-        <input type="time" id="rTime">
+        <span class="timepick" id="rTime"></span>
       </label>
       <label>时长
         <input type="text" id="rDur" maxlength="10" placeholder="比如：1小时" autocomplete="off" list="durList">
@@ -474,6 +476,13 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay()+6)%7); return fmt(x); };
   const md = s => { const d = parse(s); return `${d.getMonth()+1}月${d.getDate()}日`; };
   const showTime = t => t ? t.replace(/^0/, '') : '';
+  // 全部统一成 24 小时制：下午/晚上的事项如果填了 1–11 点，按 13–23 点理解（晚上 9:00 → 21:00）
+  const normTime = (time, period) => {
+    if (!time) return '';
+    let h = +time.slice(0, 2);
+    if ((period === 'pm' || period === 'eve') && h >= 1 && h < 12) h += 12;
+    return String(h).padStart(2, '0') + time.slice(2);
+  };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ================= 状态与存储 ================= */
@@ -485,6 +494,12 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     if (raw && typeof raw === 'object' && raw.weeks) state = raw;
   } catch (e) { /* 存储读不到就用默认 */ }
   if (!state.weeks[SEED_WEEK]) state.weeks[SEED_WEEK] = { tasks: seedTasks(), claimed: {} };
+
+  // 把以前存下来的时间也换算成 24 小时制
+  for (const w of Object.values(state.weeks)) {
+    (w.tasks || []).forEach(t => { t.time = normTime(t.time, t.period); });
+    Object.values(w.rewards || {}).forEach(r => { if (r.period) r.time = normTime(r.time, r.period); });
+  }
 
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
 
@@ -725,6 +740,25 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   });
 
   /* ================= 增删改 ================= */
+  // 24 小时制的时间选择（不用系统自带的时间框，它在有些设备上会显示成上午/下午 12 小时制）
+  function timePicker(id) {
+    const box = $(id), pad = n => String(n).padStart(2, '0');
+    box.innerHTML = `<select aria-label="几点"><option value="">不设定</option>${Array.from({ length: 24 }, (_, h) => `<option value="${pad(h)}">${h} 点</option>`).join('')}</select>
+      <select aria-label="几分">${Array.from({ length: 12 }, (_, i) => `<option value="${pad(i * 5)}">${pad(i * 5)} 分</option>`).join('')}</select>`;
+    const [hSel, mSel] = box.querySelectorAll('select');
+    const sync = () => { mSel.disabled = !hSel.value; };
+    hSel.addEventListener('change', sync);
+    return {
+      get value() { return hSel.value ? `${hSel.value}:${mSel.value}` : ''; },
+      set value(v) {
+        const [h, m] = v ? v.split(':') : ['', '00'];
+        if (![...mSel.options].some(o => o.value === m)) mSel.add(new Option(`${m} 分`, m));
+        hSel.value = h; mSel.value = m; sync();
+      },
+    };
+  }
+  const fTime = timePicker('fTime'), rTime = timePicker('rTime');
+
   const dlg = $('dlg');
   let editId = null;
 
@@ -746,7 +780,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     $('fDay').innerHTML = DAYS.map((n, i) => `<option value="${i}">${n}（${md(addDays(cur, i))}）</option>`).join('');
     $('fDay').value = t ? t.day : day;
     $('fPeriod').value = t ? t.period : period;
-    $('fTime').value = t ? (t.time || '') : PERIODS.find(p => p.k === period).time;
+    fTime.value = t ? (t.time || '') : PERIODS.find(p => p.k === period).time;
     $('fDur').value = t ? (t.dur || '') : '1小时';
     const sel = t ? t.icon : '⭐';
     const icons = ICONS.includes(sel) ? ICONS : [sel, ...ICONS.slice(0, -1)];
@@ -765,7 +799,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const w = week();
     const data = {
       title, icon: (document.querySelector('#fIcons input:checked') || {}).value || '⭐',
-      day: +$('fDay').value, period: $('fPeriod').value, time: $('fTime').value, dur: $('fDur').value.trim(),
+      day: +$('fDay').value, period: $('fPeriod').value, time: normTime(fTime.value, $('fPeriod').value), dur: $('fDur').value.trim(),
     };
     const t = editId && w.tasks.find(x => x.id === editId);
     if (t) {
@@ -794,7 +828,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     rewardDay = d;
     const rw = rewardOf(d);
     $('rTitle').textContent = `${DAYS[d]}的 iPad 奖励`;
-    $('rTime').value = rw.time;
+    rTime.value = rw.time;
     $('rPeriod').value = rw.period;
     $('rDur').value = rw.dur;
     $('rAll').checked = false;
@@ -809,13 +843,10 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const w = week();
     w.rewards = w.rewards || {};
     const days = $('rAll').checked ? [0, 1, 2, 3, 4, 5, 6] : [rewardDay];
-    days.forEach(d => { w.rewards[d] = { time: $('rTime').value, dur, period: $('rPeriod').value }; });
+    days.forEach(d => { w.rewards[d] = { time: normTime(rTime.value, $('rPeriod').value), dur, period: $('rPeriod').value }; });
     save(); render(); rdlg.close();
     toast('奖励时间已设定 🎮');
   });
-  // 改开始时间时，时段自动跟着走（仍可手动再改），避免时间和所在格子对不上
-  $('rTime').addEventListener('input', () => { if ($('rTime').value) $('rPeriod').value = periodOfTime($('rTime').value); });
-  $('fTime').addEventListener('input', () => { if ($('fTime').value) $('fPeriod').value = periodOfTime($('fTime').value); });
   $('rCancel').addEventListener('click', () => rdlg.close());
   rdlg.addEventListener('click', e => { if (e.target === rdlg) rdlg.close(); });
 
