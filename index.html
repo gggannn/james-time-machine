@@ -190,6 +190,9 @@ body:not(.editing) .add{display:none}
 .reward .when{font-variant-numeric:tabular-nums;font-size:12.5px}
 .reward.editable{border:2.5px dashed var(--ink);background:#fff;color:var(--ink)}
 .reward.editable:hover{background:#fffbe8}
+.form .checkline{display:flex;align-items:center;gap:8px;font-size:15px}
+.form .checkline input{width:20px;height:20px;accent-color:var(--sky)}
+.task .req{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;padding:0 6px;border-radius:999px;border:1.5px solid var(--ink);background:#fff3b0;color:var(--ink)}
 .flabel{font-weight:800;font-size:14px;margin-bottom:4px}
 .daypick{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .daypick label{display:block}
@@ -411,6 +414,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     <label>开始时间
       <span class="timepick" id="fTime"></span>
     </label>
+    <label class="checkline"><input type="checkbox" id="fReq"> 🎮 必做：完成这项才能解锁 iPad</label>
     <div class="err" id="fErr" role="alert"></div>
     <div class="actions">
       <button type="button" class="btn danger" id="fDelete">🗑 删除</button>
@@ -506,7 +510,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ================= 状态与存储 ================= */
-  const seedTasks = () => DEFAULT_PLAN.map(([day, period, icon, title, time, dur]) => ({ id: uid(), day, period, icon, title, time, dur, done: false }));
+  const isCore = title => /学习机|作业/.test(title);   // 默认只有学习机和写作业是解锁 iPad 的必做项
+  const seedTasks = () => DEFAULT_PLAN.map(([day, period, icon, title, time, dur]) => ({ id: uid(), day, period, icon, title, time, dur, done: false, req: isCore(title) }));
 
   let state = { weeks: {}, sound: true };
   try {
@@ -517,7 +522,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
   // 把以前存下来的时间也换算成 24 小时制
   for (const w of Object.values(state.weeks)) {
-    (w.tasks || []).forEach(t => { t.time = normTime(t.time, t.period); });
+    (w.tasks || []).forEach(t => { t.time = normTime(t.time, t.period); if (typeof t.req !== 'boolean') t.req = isCore(t.title); });
     Object.values(w.rewards || {}).forEach(r => { if (r.period) r.time = normTime(r.time, r.period); });
   }
 
@@ -532,6 +537,9 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   // 每天的 iPad 奖励可以单独设定开始时间和时长
   const periodOfTime = t => { if (!t) return 'eve'; const h = +t.slice(0, 2); return h < 12 ? 'am' : h < 18 ? 'pm' : 'eve'; };
   const rewardOf = d => { const r = (week().rewards || {})[d] || {}; const dur = r.dur || REWARD.dur, time = r.time || ''; return { time, dur, period: r.period || periodOfTime(time), name: 'iPad ' + dur }; };
+  // 解锁 iPad 要完成的事项：当天标了“必做”的；一项必做都没有时，才要求当天全部完成
+  const unlockTasks = d => { const ts = dayTasks(d), req = ts.filter(t => t.req); return req.length ? req : ts; };
+  const dayUnlocked = d => { const ts = unlockTasks(d); return ts.length > 0 && ts.every(t => t.done); };
   const dayComplete = d => { const ts = dayTasks(d); return ts.length > 0 && ts.every(t => t.done); };
 
   /* ================= 渲染 ================= */
@@ -541,23 +549,24 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const meta = [showTime(t.time), t.dur].filter(Boolean).map(esc).join(' · ');
     return `<button class="task${t.done ? ' done' : ''}" data-id="${esc(t.id)}" ${editing ? `aria-label="修改：${esc(t.title)}"` : `role="checkbox" aria-checked="${t.done}"`}>
       <span class="top"><span class="ico">${esc(t.icon)}</span><span class="check" aria-hidden="true">${editing ? '✎' : '✓'}</span></span>
-      <span class="title">${esc(t.title)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}
+      <span class="title">${esc(t.title)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${t.req ? `<span class="req" title="完成这项才能解锁 iPad">${REWARD.icon} 必做</span>` : ''}
     </button>`;
   }
 
   function rewardHTML(d) {
-    const ts = dayTasks(d), left = ts.filter(t => !t.done).length, rw = rewardOf(d);
+    const ts = dayTasks(d), todo = unlockTasks(d).filter(t => !t.done), left = todo.length, rw = rewardOf(d);
     // 和其他事项同样的格式：名称 + “开始时间 · 时长”
     const name = `<span class="name">iPad</span><span class="hint when">${[showTime(rw.time), rw.dur].filter(Boolean).map(esc).join(' · ')}</span>`;
     if (editing) return `<button class="reward editable" data-reward="${d}" aria-label="设定${DAYS[d]}的 iPad 奖励时间"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">✎ 点我设定时间</span></button>`;
     if (!ts.length) return `<div class="reward"><span class="ico">🌙</span><span class="name">自由活动</span></div>`;
-    if (left > 0) return `<div class="reward locked"><span class="ico">🔒</span>${name}<span class="hint">再完成 ${left} 个任务解锁</span></div>`;
+    if (left > 0) return `<div class="reward locked"><span class="ico">🔒</span>${name}<span class="hint">还差：${todo.map(t => esc(t.title.split('·')[0])).join('、')}</span></div>`;
     if (week().claimed[d]) return `<button class="reward claimed" data-reward="${d}"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">已领取 ✓</span></button>`;
     return `<button class="reward unlocked" data-reward="${d}"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">解锁啦！点我领取</span></button>`;
   }
 
   function render() {
     const w = week(), today = fmt(new Date());
+    for (let d = 0; d < 7; d++) if (w.claimed && w.claimed[d] && !dayUnlocked(d)) { delete w.claimed[d]; save(); }   // 不再满足解锁条件，领取状态作废
     document.body.classList.toggle('editing', editing);
     $('weekLabel').textContent = `${md(cur)} – ${md(addDays(cur, 6))}`;
 
@@ -720,9 +729,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const w = week(), t = w.tasks.find(x => x.id === id);
     if (!t) return;
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const wasComplete = dayComplete(t.day);
+    const wasComplete = dayComplete(t.day), wasUnlocked = dayUnlocked(t.day);
     t.done = !t.done;
-    if (!t.done) delete w.claimed[t.day];
     save(); render();
 
     const fresh = board.querySelector(`.task[data-id="${CSS.escape(id)}"]`);
@@ -731,11 +739,14 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
     if (fresh) fresh.classList.add('pop');
     burst(cx, cy, 60); plusOne(cx, cy); sfxCheck();
-    if (dayComplete(t.day) && !wasComplete) {
-      const allDone = w.tasks.every(x => x.done);
-      setTimeout(() => allDone
-        ? party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！<br>${REWARD.icon} 今天的 <b>${esc(rewardOf(t.day).name)}</b> 也解锁啦！`)
-        : party('🚀', `${DAYS[t.day]}任务全部完成！`, `${REWARD.icon} <b>${esc(rewardOf(t.day).name)}</b> 解锁啦！`), 500);
+    const nowComplete = dayComplete(t.day) && !wasComplete, nowUnlocked = dayUnlocked(t.day) && !wasUnlocked;
+    const ipad = `${REWARD.icon} <b>${esc(rewardOf(t.day).name)}</b> 解锁啦！`;
+    if (nowComplete && w.tasks.every(x => x.done)) {
+      setTimeout(() => party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！` + (nowUnlocked ? `<br>${ipad}` : '')), 500);
+    } else if (nowComplete) {
+      setTimeout(() => party('🚀', `${DAYS[t.day]}任务全部完成！`, nowUnlocked ? ipad : '今天的任务一个不落，太厉害了！'), 500);
+    } else if (nowUnlocked) {
+      setTimeout(() => party(REWARD.icon, 'iPad 解锁啦！', `${DAYS[t.day]}的必做任务完成了，<b>${esc(rewardOf(t.day).name)}</b> 到手！`), 500);
     } else {
       toast(pick(PRAISE));
     }
@@ -743,7 +754,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
   function claimReward(d, el) {
     const w = week();
-    if (!dayComplete(d)) return;
+    if (!dayUnlocked(d)) return;
     const r = el.getBoundingClientRect();
     if (w.claimed[d]) { delete w.claimed[d]; }
     else { w.claimed[d] = true; burst(r.left + r.width / 2, r.top + r.height / 2, 80, 1.1); sfxCheck(); toast('🎮 iPad 时间到！好好享受～'); }
@@ -816,6 +827,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     $('fPeriod').value = t ? t.period : period;
     fTime.value = t ? (t.time || '') : PERIODS.find(p => p.k === period).time;
     $('fDur').value = t ? (t.dur || '') : '1小时';
+    $('fReq').checked = t ? !!t.req : false;
     const sel = t ? t.icon : '⭐';
     const icons = ICONS.includes(sel) ? ICONS : [sel, ...ICONS.slice(0, -1)];
     $('fIcons').innerHTML = icons.map(i => `<label><input type="radio" name="icon" value="${esc(i)}"${i === sel ? ' checked' : ''} aria-label="${esc(i)}"><span>${esc(i)}</span></label>`).join('');
@@ -835,8 +847,9 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const fields = {
       title, icon: (document.querySelector('#fIcons input:checked') || {}).value || '⭐',
       period: $('fPeriod').value, time: normTime(fTime.value, $('fPeriod').value), dur: $('fDur').value.trim(),
+      req: $('fReq').checked,
     };
-    const addNew = d => { w.tasks.push({ id: uid(), done: false, day: d, ...fields }); delete w.claimed[d]; };  // 新增了任务，当天奖励要重新解锁
+    const addNew = d => { w.tasks.push({ id: uid(), done: false, day: d, ...fields }); };
     const t = editId && w.tasks.find(x => x.id === editId);
     if (t) {
       // 所选的每一天：那天已有同名活动就一起改，没有就新建
@@ -844,8 +857,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
       const twin = d => w.tasks.find(x => x !== t && x.day === d && x.title === oldTitle);
       if (!days.includes(oldDay)) {            // 原来那天没被选中 = 挪走
         const free = days.find(d => !twin(d));
-        delete w.claimed[oldDay];
-        if (free !== undefined) { t.day = free; delete w.claimed[free]; }
+        if (free !== undefined) t.day = free;
         else w.tasks = w.tasks.filter(x => x !== t);
       }
       for (const d of days) {
