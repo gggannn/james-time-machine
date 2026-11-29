@@ -207,6 +207,110 @@ body:not(.editing) .add{display:none}
 @keyframes shine{to{background-position:-250% 0}}
 @keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-2deg}75%{rotate:2deg}}
 
+/* ---------- 星星钱包 ---------- */
+.wallet{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.rank,.wish{flex:1 1 230px;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 12px;border:2.5px solid var(--ink);border-radius:16px;text-align:left}
+.rank{background:var(--sky-soft)}
+.wish{background:#fff;box-shadow:0 3px 0 var(--ink)}
+.wish:active{translate:0 3px;box-shadow:none}
+.wish.can{background:linear-gradient(110deg,#ffd84a 0%,#fff3b0 40%,#ffd84a 60%,#ffb62e 100%) 0 0/250% 100%;animation:shine 2.4s linear infinite}
+.rank-ico{flex:none;font-size:30px;line-height:1.3}
+.rank-txt{flex:1;min-width:0}
+.rank-name{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-next{font-size:12.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minibar{display:block;height:9px;border-radius:999px;border:2px solid var(--ink);background:#fff;overflow:hidden;margin-top:3px}
+.minibar i{display:block;height:100%;width:calc(var(--p,0) * 100%);background:linear-gradient(90deg,var(--yellow),var(--land));transition:width .6s}
+.purse{flex:none;display:flex;align-items:center;gap:8px;padding:4px 18px;border:2.5px solid var(--ink);border-radius:16px;
+  background:linear-gradient(180deg,#fff7c9,#ffd84a);box-shadow:0 4px 0 var(--ink);font-weight:900}
+.purse:active{translate:0 4px;box-shadow:none}
+.purse .star{font-size:28px;line-height:1.3}
+.purse b{font-size:32px;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
+.purse small{font-size:12px;line-height:1.2;width:2.2em}
+.purse.bump{animation:bump .45s}
+@keyframes bump{40%{scale:1.16;rotate:-3deg}}
+.shopbtn{border-radius:16px;font-size:17px;padding:8px 18px}
+.shopbtn.glow{animation:wiggle 1.6s ease-in-out infinite}
+.flystar{position:fixed;z-index:59;font-size:24px;line-height:1;pointer-events:none}
+.task .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.task .chips .req{margin-top:0}
+.task .pts{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--land-deep);font-variant-numeric:tabular-nums}
+.task.done .pts{background:var(--green);color:#fff}
+
+/* ---------- 星星商店 ---------- */
+.shopwrap{position:fixed;inset:0;z-index:40;background:rgba(20,36,75,.5);display:grid;place-items:center;padding:14px}
+.shop{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);width:min(780px,100%);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  display:flex;flex-direction:column;overflow:hidden;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.awning{flex:none;height:18px;background:repeating-linear-gradient(90deg,var(--red) 0 26px,#fff 26px 52px);border-bottom:3px solid var(--ink)}
+.shop-head{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
+.shop-head h2{margin:0;font-size:26px;font-weight:900;flex:1;white-space:nowrap}
+.shop-bal{font-weight:800;font-size:16px;background:#fff3b0;border:2.5px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap}
+.shop-bal b{font-size:22px;font-variant-numeric:tabular-nums}
+.shop-tabs{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px 10px;border-bottom:2.5px dashed var(--ink-soft)}
+.shop-tabs .sp{flex:1}
+.shop-body{overflow:auto;padding:14px 16px 20px;-webkit-overflow-scrolling:touch}
+.shop-note{margin:0 0 12px;font-weight:700;font-size:14px;color:var(--ink-soft)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:10px 10px 12px;
+  border:2.5px solid var(--ink);border-radius:18px;background:#f4f8ff;box-shadow:0 4px 0 var(--ink);font:inherit;color:inherit;width:100%}
+.item.can{background:linear-gradient(180deg,#fffbe0,#ffe98a)}
+.item.wish{outline:3px dashed var(--red);outline-offset:2px}
+.item-ico{font-size:46px;line-height:1.3}
+.item.can .item-ico{animation:hover 1.8s ease-in-out infinite}
+.item-name{font-weight:800;font-size:15px;line-height:1.25;min-height:2.5em;display:grid;place-items:center;overflow-wrap:anywhere}
+.item-cost{font-weight:900;font-size:19px;color:var(--land-deep);font-variant-numeric:tabular-nums}
+.item-left{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+.item .minibar{width:100%}
+.item .btn{width:100%}
+.wishbtn{border:2px solid var(--ink-soft);background:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 9px;color:var(--ink-soft)}
+.wishbtn[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--ink)}
+.item.manage{border-style:dashed}
+.item.manage:hover{background:#fffbe8}
+.item.addnew{border-style:dashed;justify-content:center;box-shadow:none;background:#fff;min-height:150px;font-weight:800;color:var(--ink-soft)}
+.itemform{border:2.5px solid var(--ink);border-radius:18px;background:#fffbe8;margin-bottom:14px}
+.form input[type=number]{font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:9px 11px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;width:100%}
+.buys{display:grid;gap:10px}
+.buy{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2.5px solid var(--ink);border-radius:16px;background:#fffdf2}
+.buy-ico{flex:none;font-size:34px;line-height:1.3}
+.buy-main{flex:1;min-width:0}
+.buy-main b{display:block;font-size:16px;overflow-wrap:anywhere}
+.buy-main small{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.buy-cost{flex:none;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.buy .btn{flex:none;font-size:13px;padding:5px 11px}
+.empty{text-align:center;padding:30px 10px;font-weight:800;color:var(--ink-soft);font-size:17px}
+.empty span{display:block;font-size:54px;line-height:1.4}
+
+/* ---------- 兑换仪式 ---------- */
+.gift{position:fixed;inset:0;z-index:52;display:grid;place-items:center;padding:20px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,#3560c4 0%,#1b2f66 55%,#101c40 100%)}
+.gift>*{position:relative;z-index:1}
+.rays{position:absolute!important;z-index:0!important;left:50%;top:50%;width:160vmax;height:160vmax;translate:-50% -50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,216,74,.2) 0 10deg,transparent 10deg 20deg);animation:spin 26s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%)}
+.gift-card{background:#fff;border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 #0a1330;padding:22px 28px 24px;text-align:center;width:min(440px,100%);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.gift-card .big{font-size:76px;line-height:1.3}
+.gift-card h2{margin:4px 0 8px;font-size:26px;font-weight:900;overflow-wrap:anywhere}
+.gift-card p{margin:0 0 16px;font-size:17px;font-weight:700;color:var(--ink-soft)}
+.gift-card p b{color:var(--red);font-size:21px;font-variant-numeric:tabular-nums}
+.gift-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gift-actions .btn{font-size:18px;padding:10px 22px}
+.giftstage{text-align:center;color:#fff}
+.giftbox{border:0;background:none;font-size:150px;line-height:1.3;padding:10px 30px;animation:shake 1s ease-in-out infinite;filter:drop-shadow(0 14px 0 rgba(0,0,0,.25))}
+.giftbox.open{animation:boxopen .55s ease-in forwards}
+.giftstage p{margin:6px 0 0;font-size:24px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.3);animation:hover 1.2s ease-in-out infinite}
+@keyframes shake{0%,100%{rotate:0deg;scale:1}15%{rotate:-9deg}30%{rotate:8deg;scale:1.06}45%{rotate:-6deg}60%{rotate:5deg;scale:1}75%{rotate:-2deg}}
+@keyframes boxopen{40%{scale:1.5;rotate:-8deg;opacity:1}100%{scale:2.6;rotate:10deg;opacity:0}}
+.ticket{position:relative;background:#fffdf2;border:4px solid var(--ink);border-radius:26px;box-shadow:0 10px 0 #0a1330;width:min(430px,100%);text-align:center;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.ticket-top{padding:16px 20px 14px;border-bottom:3px dashed var(--ink)}
+.ticket-kicker{font-size:13px;font-weight:800;letter-spacing:.2em;color:var(--sky-deep)}
+.ticket .big{font-size:84px;line-height:1.3;display:inline-block;animation:hover 1.4s ease-in-out infinite}
+.ticket h2{margin:0;font-size:28px;font-weight:900;overflow-wrap:anywhere}
+.ticket-meta{margin-top:6px;font-size:14px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.ticket-bot{padding:14px 20px 20px}
+.ticket-bot p{margin:0 0 14px;font-size:17px;font-weight:800}
+.ticket-bot .btn{font-size:20px;padding:10px 30px}
+.stamp{position:absolute;right:12px;top:12px;width:78px;height:78px;border-radius:50%;border:3.5px solid var(--red);color:var(--red);display:grid;place-items:center;
+  font-weight:900;font-size:14px;line-height:1.2;rotate:14deg;background:rgba(255,255,255,.7);animation:stamp .5s .45s cubic-bezier(.3,1.8,.5,1) both}
+
 /* ---------- 海陆风景 ---------- */
 .scene{position:relative;z-index:0;margin-top:10px;overflow:hidden;pointer-events:none}
 .road{position:relative;height:92px;background:#5b6785;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
@@ -341,10 +445,19 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
         <span class="runway-flag">🏁</span>
       </div>
     </div>
+    <div class="wallet">
+      <div class="rank">
+        <span class="rank-ico" id="rankIco" aria-hidden="true">🛩️</span>
+        <div class="rank-txt"><div class="rank-name" id="rankName"></div><div class="rank-next" id="rankNext"></div><span class="minibar" id="rankBar"><i></i></span></div>
+      </div>
+      <button class="purse" id="purse" aria-label="我的星星，点开星星商店"><span class="star" aria-hidden="true">⭐</span><b id="bal">0</b><small>我的星星</small></button>
+      <button class="wish" id="wish"></button>
+      <button class="btn primary shopbtn" id="shopBtn">🏪 星星商店</button>
+    </div>
   </header>
 
   <div class="bar" id="editBar" hidden>
-    <span class="grow">🔧 调整模式：点活动可以修改或删除，点「＋ 添加」加新活动，点 iPad 奖励可以设定时间。</span>
+    <span class="grow">🔧 调整模式：点活动可以修改或删除，点「＋ 添加」加新活动，点 iPad 奖励可以设定时间。每个活动都能设定完成后得到几颗 ⭐。</span>
     <button class="btn" id="clearChecks">🧹 清空本周打勾</button>
     <button class="btn danger" id="resetWeek">↺ 恢复默认计划</button>
     <button class="btn on" id="editDone">✓ 调整好了</button>
@@ -383,6 +496,26 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   </div>
 </div>
 
+<div class="shopwrap" id="shop" hidden>
+  <div class="shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="shop-head">
+      <h2 id="shopTitle">🏪 星星商店</h2>
+      <span class="shop-bal">我有 ⭐ <b id="shopBal">0</b></span>
+      <button class="btn icon" id="shopClose" aria-label="关闭商店">✕</button>
+    </div>
+    <div class="shop-tabs">
+      <button class="btn" id="tabItems">🎁 礼物柜</button>
+      <button class="btn" id="tabBuys">🏆 我的宝物</button>
+      <span class="sp"></span>
+      <button class="btn" id="shopManage">🔧 家长管理</button>
+    </div>
+    <div class="shop-body" id="shopBody"></div>
+  </div>
+</div>
+
+<div class="gift" id="gift" hidden></div>
+
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
@@ -411,9 +544,14 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
         <input type="text" id="fDur" maxlength="10" placeholder="比如：1小时" autocomplete="off" list="durList">
       </label>
     </div>
-    <label>开始时间
-      <span class="timepick" id="fTime"></span>
-    </label>
+    <div class="two">
+      <label>开始时间
+        <span class="timepick" id="fTime"></span>
+      </label>
+      <label>完成后得到 ⭐
+        <input type="number" id="fPts" min="0" max="999" step="5" inputmode="numeric">
+      </label>
+    </div>
     <label class="checkline"><input type="checkbox" id="fReq"> 🎮 必做：完成这项才能解锁 iPad</label>
     <div class="err" id="fErr" role="alert"></div>
     <div class="actions">
@@ -475,6 +613,11 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   const ICONS = ['🤖','✏️','📚','🎬','🌳','⛰️','🧽','🚴','⚽','🏊','🎨','🎹','🧩','🛒','🍳','🧹','🛹','🪁','✈️','🚗','🚢','🚀','🦖','⭐'];
   const PRAISE = ['起飞成功！✈️','引擎全开！🏎️','乘风破浪！🚢','任务达成！⭐','火箭升空！🚀','James真棒！👍','又完成一个！💪','速度超快！⚡'];
   const REWARD = { icon:'🎮', dur:'1小时' };
+  const DAY_BONUS = 10;                     // 当天所有活动都完成的全勤奖
+  // 军衔：按“一共赚到过多少星星”升级（花掉星星不会降级）
+  const RANKS = [[0,'🛩️','见习飞行员'],[80,'✈️','副机长'],[200,'🧑‍✈️','机长'],[400,'🚁','王牌机长'],[700,'🚀','火箭指挥官'],[1100,'🛸','星际舰长'],[1600,'👑','海陆空总司令']];
+  const DEFAULT_SHOP = [['🍦','冰淇淋一个',30],['📺','多看 20 分钟动画片',40],['🎮','iPad 加时 15 分钟',50],['🍕','今晚吃什么我来定',60],['🎁','小玩具或盲盒一个',150],['🎢','去一次游乐场',300]];
+  const GIFT_ICONS = ['🍦','🍭','🍫','🍕','🍔','🥤','📺','🎮','🎬','🧸','🎁','🧱','🚗','✈️','🚀','⚽','🎢','📖','🎨','🛹','🏊','🎡','💰','⭐'];
 
   // 默认的一周安排：[星期(0=周一), 时段, 图标, 名称, 开始时间, 时长]
   const STUDY = ['🤖','学习机·语数英','1.5小时'];
@@ -511,7 +654,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
   /* ================= 状态与存储 ================= */
   const isCore = title => /学习机|作业/.test(title);   // 默认只有学习机和写作业是解锁 iPad 的必做项
-  const seedTasks = () => DEFAULT_PLAN.map(([day, period, icon, title, time, dur]) => ({ id: uid(), day, period, icon, title, time, dur, done: false, req: isCore(title) }));
+  const defaultPts = title => /学习机/.test(title) ? 15 : /作业/.test(title) ? 10 : 5;
+  const seedTasks = () => DEFAULT_PLAN.map(([day, period, icon, title, time, dur]) => ({ id: uid(), day, period, icon, title, time, dur, done: false, req: isCore(title), pts: defaultPts(title) }));
 
   let state = { weeks: {}, sound: true };
   try {
@@ -522,9 +666,12 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
   // 把以前存下来的时间也换算成 24 小时制
   for (const w of Object.values(state.weeks)) {
-    (w.tasks || []).forEach(t => { t.time = normTime(t.time, t.period); if (typeof t.req !== 'boolean') t.req = isCore(t.title); });
+    (w.tasks || []).forEach(t => { t.time = normTime(t.time, t.period); if (typeof t.req !== 'boolean') t.req = isCore(t.title); if (!Number.isFinite(t.pts)) t.pts = defaultPts(t.title); });
     Object.values(w.rewards || {}).forEach(r => { if (r.period) r.time = normTime(r.time, r.period); });
   }
+
+  if (!Array.isArray(state.shop)) state.shop = DEFAULT_SHOP.map(([icon, name, cost]) => ({ id: uid(), icon, name, cost }));
+  if (!Array.isArray(state.buys)) state.buys = [];
 
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
 
@@ -542,6 +689,60 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   const dayUnlocked = d => { const ts = unlockTasks(d); return ts.length > 0 && ts.every(t => t.done); };
   const dayComplete = d => { const ts = dayTasks(d); return ts.length > 0 && ts.every(t => t.done); };
 
+  /* ================= 星星（积分） ================= */
+  // 星星不单独记账，直接从“打了勾的活动”算出来，所以取消打勾、清空、改分值都会自动对上
+  const ptsOf = t => Number.isFinite(t.pts) ? t.pts : 0;
+  function earnedTotal() {
+    let s = 0;
+    for (const w of Object.values(state.weeks)) {
+      const ts = w.tasks || [];
+      for (const t of ts) if (t.done) s += ptsOf(t);
+      for (let d = 0; d < 7; d++) { const dt = ts.filter(t => t.day === d); if (dt.length && dt.every(t => t.done)) s += DAY_BONUS; }
+    }
+    return s;
+  }
+  const spentTotal = () => state.buys.reduce((s, b) => s + b.cost, 0);
+  const balance = () => earnedTotal() - spentTotal();
+  const rankIdx = e => { let i = 0; RANKS.forEach((r, k) => { if (e >= r[0]) i = k; }); return i; };
+
+  let shownBal = null, balRaf = 0, balTimer = 0, balHold = 0;
+  function countTo(target) {
+    const el = $('bal');
+    el.dataset.v = target;
+    cancelAnimationFrame(balRaf); clearTimeout(balTimer);
+    if (shownBal === null || reduceMotion || target === shownBal) { shownBal = target; el.textContent = target; balHold = 0; return; }
+    const from = shownBal, hold = balHold, t0 = performance.now() + hold; balHold = 0;
+    const finish = () => { cancelAnimationFrame(balRaf); shownBal = target; el.textContent = target; };
+    const step = now => {
+      const k = Math.min(1, Math.max(0, (now - t0) / 700));
+      shownBal = Math.round(from + (target - from) * k); el.textContent = shownBal;
+      if (k < 1) balRaf = requestAnimationFrame(step);
+    };
+    balRaf = requestAnimationFrame(step);
+    balTimer = setTimeout(finish, hold + 900);   // 页面在后台时动画不跑，也保证数字最终是对的
+  }
+  function bumpPurse() { const p = $('purse'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+
+  function renderWallet() {
+    const e = earnedTotal(), bal = e - spentTotal(), ri = rankIdx(e), r = RANKS[ri], nx = RANKS[ri + 1];
+    $('rankIco').textContent = r[1];
+    $('rankName').textContent = r[2];
+    $('rankNext').textContent = nx ? `再赚 ${nx[0] - e} ⭐ 升级「${nx[2]}」` : '已经是最高军衔啦！';
+    $('rankBar').style.setProperty('--p', nx ? (e - r[0]) / (nx[0] - r[0]) : 1);
+    const wish = state.shop.find(i => i.id === state.wish), el = $('wish');
+    if (wish) {
+      const can = bal >= wish.cost;
+      el.classList.toggle('can', can);
+      el.innerHTML = `<span class="rank-ico" aria-hidden="true">${esc(wish.icon)}</span><span class="rank-txt"><span class="rank-name">🎯 心愿：${esc(wish.name)}</span>
+        <span class="rank-next">${can ? '星星够啦，可以去买了！' : `还差 ${wish.cost - bal} ⭐（要 ${wish.cost}）`}</span><span class="minibar" style="--p:${Math.max(0, Math.min(1, bal / wish.cost))}"><i></i></span></span>`;
+    } else {
+      el.classList.remove('can');
+      el.innerHTML = `<span class="rank-ico" aria-hidden="true">🎯</span><span class="rank-txt"><span class="rank-name">还没有心愿</span><span class="rank-next">去商店挑一个想要的礼物吧</span></span>`;
+    }
+    $('shopBtn').classList.toggle('glow', state.shop.some(i => bal >= i.cost));
+    countTo(bal);
+  }
+
   /* ================= 渲染 ================= */
   const board = $('board');
 
@@ -549,7 +750,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const meta = [showTime(t.time), t.dur].filter(Boolean).map(esc).join(' · ');
     return `<button class="task${t.done ? ' done' : ''}" data-id="${esc(t.id)}" ${editing ? `aria-label="修改：${esc(t.title)}"` : `role="checkbox" aria-checked="${t.done}"`}>
       <span class="top"><span class="ico">${esc(t.icon)}</span><span class="check" aria-hidden="true">${editing ? '✎' : '✓'}</span></span>
-      <span class="title">${esc(t.title)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${t.req ? `<span class="req" title="完成这项才能解锁 iPad">${REWARD.icon} 必做</span>` : ''}
+      <span class="title">${esc(t.title)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ptsOf(t) || t.req ? `<span class="chips">${ptsOf(t) ? `<span class="pts">${t.done ? `+${ptsOf(t)} ⭐` : `⭐ ${ptsOf(t)}`}</span>` : ''}${t.req ? `<span class="req" title="完成这项才能解锁 iPad">${REWARD.icon} 必做</span>` : ''}</span>` : ''}
     </button>`;
   }
 
@@ -610,6 +811,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const prev = state.weeks[addDays(cur, -7)];
     $('copyPrev').hidden = !(prev && prev.tasks.length);
     $('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+    renderWallet();
   }
 
   /* ================= 声音 ================= */
@@ -629,6 +831,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     } catch (e) {}
   }
   const sfxCheck = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22));
+  const sfxCoin = (at = 0) => { tone(988, at, 0.09, 'square', 0.07); tone(1319, at + 0.08, 0.28, 'square', 0.07); };
+  const sfxDrum = () => { for (let i = 0; i < 10; i++) tone(180 + i * 22, i * 0.07, 0.07, 'sawtooth', 0.05); };
   const sfxUncheck = () => tone(260, 0, 0.12, 'sine', 0.08);
   const sfxFanfare = () => {
     [523, 523, 523, 659, 784, 1047].forEach((f, i) => tone(f, [0, .12, .24, .36, .5, .66][i], i === 5 ? 0.7 : 0.16, 'square', 0.09));
@@ -676,12 +880,32 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     raf = parts.length ? requestAnimationFrame(tick) : 0;
   }
 
-  function plusOne(x, y) {
+  function plusOne(x, y, text) {
     if (reduceMotion) return;
     const el = document.createElement('div');
-    el.className = 'plus'; el.textContent = '+1 ⭐'; el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.className = 'plus'; el.textContent = text; el.style.left = x + 'px'; el.style.top = y + 'px';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 1100);
+  }
+
+  // 星星从打勾的地方飞进钱包
+  function flyStars(x, y, n) {
+    sfxCoin(0.55);
+    if (reduceMotion || !document.body.animate) { bumpPurse(); return; }
+    const r = $('purse').getBoundingClientRect(), dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div');
+      el.className = 'flystar'; el.textContent = '⭐'; el.style.left = x + 'px'; el.style.top = y + 'px';
+      document.body.appendChild(el);
+      const sx = Math.random() * 120 - 60, sy = -40 - Math.random() * 60;
+      const a = el.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${sx}px),calc(-50% + ${sy}px)) scale(1.4)`, opacity: 1, offset: 0.3 },
+        { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.6)`, opacity: 1 },
+      ], { duration: 800, delay: i * 70, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' });
+      a.onfinish = () => { el.remove(); bumpPurse(); };
+      setTimeout(() => el.remove(), 2500);
+    }
   }
 
   const FLYERS = [['✈️', 'rotate(45deg)'], ['🚀', 'rotate(45deg)'], ['🏎️', 'scaleX(-1)'], ['🚗', 'scaleX(-1)'], ['🚁', 'scaleX(-1)'], ['🚤', 'scaleX(-1)']];
@@ -709,7 +933,9 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   }
 
   let partyTimer = 0;
+  const partyQ = [];
   function party(emoji, title, html) {
+    if (!$('party').hidden) { partyQ.push([emoji, title, html]); return; }   // 一个一个来，不互相盖住
     $('partyEmoji').textContent = emoji;
     $('partyTitle').textContent = title;
     $('partyText').innerHTML = html;
@@ -720,7 +946,11 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     partyTimer = setTimeout(closeParty, 7000);
     $('partyOk').focus();
   }
-  function closeParty() { clearTimeout(partyTimer); $('party').hidden = true; }
+  function closeParty() {
+    clearTimeout(partyTimer); $('party').hidden = true;
+    const next = partyQ.shift();
+    if (next) setTimeout(() => party(...next), 250);
+  }
   $('partyOk').addEventListener('click', closeParty);
   $('party').addEventListener('click', e => { if (e.target === $('party')) closeParty(); });
 
@@ -729,27 +959,33 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const w = week(), t = w.tasks.find(x => x.id === id);
     if (!t) return;
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const wasComplete = dayComplete(t.day), wasUnlocked = dayUnlocked(t.day);
+    const wasComplete = dayComplete(t.day), wasUnlocked = dayUnlocked(t.day), e0 = earnedTotal(), r0 = rankIdx(e0);
     t.done = !t.done;
+    if (t.done) balHold = 650;      // 等星星飞到钱包再跳数字
     save(); render();
+    const e1 = earnedTotal(), gained = e1 - e0;
 
     const fresh = board.querySelector(`.task[data-id="${CSS.escape(id)}"]`);
     if (fresh) fresh.focus({ preventScroll: true });
-    if (!t.done) { sfxUncheck(); return; }
+    if (!t.done) { sfxUncheck(); if (gained < 0) toast(`取消打勾，收回 ${-gained} ⭐`); return; }
 
     if (fresh) fresh.classList.add('pop');
-    burst(cx, cy, 60); plusOne(cx, cy); sfxCheck();
+    burst(cx, cy, 60); sfxCheck();
+    if (gained > 0) { plusOne(cx, cy, `+${gained} ⭐`); flyStars(cx, cy, Math.min(8, Math.max(3, Math.round(gained / 5)))); }
     const nowComplete = dayComplete(t.day) && !wasComplete, nowUnlocked = dayUnlocked(t.day) && !wasUnlocked;
     const ipad = `${REWARD.icon} <b>${esc(rewardOf(t.day).name)}</b> 解锁啦！`;
+    const stars = gained > 0 ? `<br>⭐ 得到 <b>+${gained}</b> 颗星星` + (nowComplete ? `（含全勤奖 ${DAY_BONUS}）` : '') : '';
+    const r1 = rankIdx(e1), rankUp = r1 > r0;
     if (nowComplete && w.tasks.every(x => x.done)) {
-      setTimeout(() => party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！` + (nowUnlocked ? `<br>${ipad}` : '')), 500);
+      setTimeout(() => party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！` + (nowUnlocked ? `<br>${ipad}` : '') + stars), 500);
     } else if (nowComplete) {
-      setTimeout(() => party('🚀', `${DAYS[t.day]}任务全部完成！`, nowUnlocked ? ipad : '今天的任务一个不落，太厉害了！'), 500);
+      setTimeout(() => party('🚀', `${DAYS[t.day]}任务全部完成！`, (nowUnlocked ? ipad : '今天的任务一个不落，太厉害了！') + stars), 500);
     } else if (nowUnlocked) {
-      setTimeout(() => party(REWARD.icon, 'iPad 解锁啦！', `${DAYS[t.day]}的必做任务完成了，<b>${esc(rewardOf(t.day).name)}</b> 到手！`), 500);
-    } else {
-      toast(pick(PRAISE));
+      setTimeout(() => party(REWARD.icon, 'iPad 解锁啦！', `${DAYS[t.day]}的必做任务完成了，<b>${esc(rewardOf(t.day).name)}</b> 到手！` + stars), 500);
+    } else if (!rankUp) {
+      toast(pick(PRAISE) + (gained > 0 ? `　+${gained} ⭐` : ''));
     }
+    if (rankUp) setTimeout(() => party(RANKS[r1][1], '军衔升级！', `一共赚到 <b>${e1}</b> 颗星星<br>James 升为 <b>${RANKS[r1][2]}</b>！`), 520);
   }
 
   function claimReward(d, el) {
@@ -828,6 +1064,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     fTime.value = t ? (t.time || '') : PERIODS.find(p => p.k === period).time;
     $('fDur').value = t ? (t.dur || '') : '1小时';
     $('fReq').checked = t ? !!t.req : false;
+    $('fPts').value = t ? ptsOf(t) : 5;
     const sel = t ? t.icon : '⭐';
     const icons = ICONS.includes(sel) ? ICONS : [sel, ...ICONS.slice(0, -1)];
     $('fIcons').innerHTML = icons.map(i => `<label><input type="radio" name="icon" value="${esc(i)}"${i === sel ? ' checked' : ''} aria-label="${esc(i)}"><span>${esc(i)}</span></label>`).join('');
@@ -848,6 +1085,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
       title, icon: (document.querySelector('#fIcons input:checked') || {}).value || '⭐',
       period: $('fPeriod').value, time: normTime(fTime.value, $('fPeriod').value), dur: $('fDur').value.trim(),
       req: $('fReq').checked,
+      pts: Math.max(0, Math.min(999, Math.round(+$('fPts').value) || 0)),
     };
     const addNew = d => { w.tasks.push({ id: uid(), done: false, day: d, ...fields }); };
     const t = editId && w.tasks.find(x => x.id === editId);
@@ -911,6 +1149,179 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   });
   $('rCancel').addEventListener('click', () => rdlg.close());
   rdlg.addEventListener('click', e => { if (e.target === rdlg) rdlg.close(); });
+
+  /* ================= 星星商店 ================= */
+  let shopTab = 'items', shopManage = false, itemEdit = null;   // itemEdit：null / 'new' / 商品 id
+  const dateLabel = s => `${md(s)} ${DAYS[(parse(s).getDay() + 6) % 7]}`;
+  const buyNo = b => 'No.' + String(b.no || 0).padStart(3, '0');
+  // 列表里的“再点一次确认”
+  function armed(btn) {
+    if (btn.dataset.armed) return true;
+    btn.dataset.armed = '1'; btn.dataset.label = btn.textContent; btn.textContent = '再点一次确认'; btn.classList.add('armed');
+    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; btn.classList.remove('armed'); } }, 3000);
+    return false;
+  }
+
+  function openShop(tab = 'items') { shopTab = tab; shopManage = false; itemEdit = null; $('shop').hidden = false; renderShop(); $('shopClose').focus(); }
+  function closeShop() { $('shop').hidden = true; }
+
+  function itemFormHTML() {
+    const custom = itemEdit === 'custom';
+    const it = itemEdit === 'new' || custom ? null : state.shop.find(i => i.id === itemEdit);
+    const sel = it ? it.icon : '🎁', icons = GIFT_ICONS.includes(sel) ? GIFT_ICONS : [sel, ...GIFT_ICONS.slice(0, -1)];
+    return `<form class="form itemform" id="iform" novalidate>
+      <h3>${custom ? '🛍️ 买了什么？记一笔' : it ? '修改礼物' : '添加礼物'}</h3>
+      <div class="two">
+        <label>${custom ? '买的东西' : '礼物名称'}<input type="text" id="iName" maxlength="20" placeholder="比如：冰淇淋一个" autocomplete="off" value="${esc(it ? it.name : '')}"></label>
+        <label>${custom ? '付几颗 ⭐' : '需要几颗 ⭐'}<input type="number" id="iCost" min="1" max="9999" step="5" inputmode="numeric" value="${it ? it.cost : 50}"></label>
+      </div>
+      <div><div class="flabel">图标</div><div class="icons">${icons.map(i => `<label><input type="radio" name="gicon" value="${esc(i)}"${i === sel ? ' checked' : ''} aria-label="${esc(i)}"><span>${esc(i)}</span></label>`).join('')}</div></div>
+      <div class="err" id="iErr" role="alert"></div>
+      <div class="actions">${it ? '<button type="button" class="btn danger" data-delitem="1">🗑 删除</button>' : ''}<span class="sp"></span>
+        <button type="button" class="btn" data-canceledit="1">取消</button><button type="submit" class="btn primary">${custom ? '⭐ 付星星' : '保存'}</button></div>
+    </form>`;
+  }
+
+  function renderShop() {
+    if ($('shop').hidden) return;
+    const bal = balance(), body = $('shopBody');
+    $('shopBal').textContent = bal;
+    $('tabItems').classList.toggle('on', shopTab === 'items');
+    $('tabBuys').classList.toggle('on', shopTab === 'buys');
+    $('tabBuys').textContent = `🏆 我的宝物${state.buys.length ? `（${state.buys.length}）` : ''}`;
+    $('shopManage').classList.toggle('on', shopManage);
+    $('shopManage').textContent = shopManage ? '✓ 管理好了' : '🔧 家长管理';
+
+    if (shopTab === 'items') {
+      const cards = state.shop.slice().sort((a, b) => a.cost - b.cost).map(it => {
+        const head = `<span class="item-ico" aria-hidden="true">${esc(it.icon)}</span><span class="item-name">${esc(it.name)}</span><span class="item-cost">⭐ ${it.cost}</span>`;
+        if (shopManage) return `<button class="item manage" data-edit="${esc(it.id)}">${head}<span class="item-left">✎ 点我修改</span></button>`;
+        const can = bal >= it.cost, wish = state.wish === it.id;
+        return `<div class="item${can ? ' can' : ''}${wish ? ' wish' : ''}">
+          <button class="wishbtn" data-wish="${esc(it.id)}" aria-pressed="${wish}">${wish ? '🎯 我的心愿' : '☆ 设为心愿'}</button>${head}
+          ${can ? `<button class="btn primary" data-buy="${esc(it.id)}">✓ 买好了，付星星</button>`
+                : `<span class="minibar" style="--p:${Math.max(0, bal / it.cost)}"><i></i></span><span class="item-left">还差 ${it.cost - bal} ⭐</span>`}
+        </div>`;
+      }).join('');
+      body.innerHTML = (itemEdit ? itemFormHTML() : shopManage ? '<p class="shop-note">🔧 家长管理：点礼物可以改名字和价格，也可以添加新的礼物。</p>'
+                                   : '<p class="shop-note">完成活动赚 ⭐。星星够了，就可以请爸爸妈妈在生活里买下礼物，买到以后回来点「买好了，付星星」。把最想要的设为心愿，首页会显示还差多少。</p>') +
+        `<div class="items">${cards}${shopManage ? '<button class="item addnew" data-edit="new">＋ 添加礼物</button>' : '<button class="item addnew" data-edit="custom"><span class="item-ico" aria-hidden="true">🛍️</span>买了别的东西？<br>记一笔</button>'}</div>` +
+        (!state.shop.length && !shopManage ? '<div class="empty"><span>🏪</span>商店还没有礼物，请爸爸妈妈点「家长管理」上架。</div>' : '');
+    } else {
+      const e = earnedTotal(), spent = spentTotal();
+      const rows = state.buys.slice().reverse().map(b => `<div class="buy">
+          <span class="buy-ico" aria-hidden="true">${esc(b.icon)}</span>
+          <div class="buy-main"><b>${esc(b.name)}</b><small>${dateLabel(b.at)} · ${buyNo(b)}</small></div>
+          <span class="buy-cost">−${b.cost} ⭐</span>
+          ${shopManage ? `<button class="btn danger" data-refund="${esc(b.id)}">↩ 退回</button>` : ''}
+        </div>`).join('');
+      body.innerHTML = `<p class="shop-note">一共赚到 ⭐ ${e}　·　花掉 ⭐ ${spent}　·　买了 ${state.buys.length} 样${shopManage ? '<br>🔧 家长管理：「退回」会删掉这条记录，并把星星还回去。' : ''}</p>` +
+        (rows ? `<div class="buys">${rows}</div>` : '<div class="empty"><span>🎁</span>还没有用星星买过东西，攒够星星去挑一个吧！</div>');
+    }
+  }
+
+  $('shopBtn').addEventListener('click', () => openShop());
+  $('purse').addEventListener('click', () => openShop());
+  $('wish').addEventListener('click', () => openShop());
+  $('shopClose').addEventListener('click', closeShop);
+  $('shop').addEventListener('click', e => { if (e.target === $('shop')) closeShop(); });
+  $('tabItems').addEventListener('click', () => { shopTab = 'items'; itemEdit = null; renderShop(); });
+  $('tabBuys').addEventListener('click', () => { shopTab = 'buys'; itemEdit = null; renderShop(); });
+  $('shopManage').addEventListener('click', () => { shopManage = !shopManage; itemEdit = null; renderShop(); });
+
+  $('shopBody').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.buy) { const it = state.shop.find(i => i.id === d.buy); if (it) askBuy(it); }
+    else if (d.wish) { state.wish = state.wish === d.wish ? null : d.wish; save(); renderWallet(); renderShop(); if (state.wish) toast('🎯 心愿定好了，加油攒星星！'); }
+    else if (d.edit) { itemEdit = d.edit; renderShop(); $('shopBody').scrollTop = 0; $('iName').focus(); }
+    else if (d.canceledit) { itemEdit = null; renderShop(); }
+    else if (d.delitem) { if (!armed(b)) return; state.shop = state.shop.filter(i => i.id !== itemEdit); itemEdit = null; save(); renderWallet(); renderShop(); toast('礼物已下架 🗑'); }
+    else if (d.refund) { if (!armed(b)) return; const x = state.buys.find(i => i.id === d.refund); state.buys = state.buys.filter(i => i !== x); save(); render(); renderShop(); if (x) toast(`已退回 ${x.cost} ⭐`); }
+  });
+  $('shopBody').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('iName').value.trim(), cost = Math.round(+$('iCost').value);
+    if (!name) { $('iErr').textContent = '请先填写礼物名称'; $('iName').focus(); return; }
+    if (!(cost >= 1 && cost <= 9999)) { $('iErr').textContent = '星星数请填 1 到 9999 之间的数字'; $('iCost').focus(); return; }
+    const fields = { name, cost, icon: (document.querySelector('#iform input[name=gicon]:checked') || {}).value || '🎁' };
+    if (itemEdit === 'custom') {               // 记一笔：现实里已经买了，直接付星星
+      if (cost > balance()) { $('iErr').textContent = `星星不够：现在有 ${balance()} ⭐，还差 ${cost - balance()} ⭐`; $('iCost').focus(); return; }
+      askBuy(fields); return;
+    }
+    const it = state.shop.find(i => i.id === itemEdit);
+    it ? Object.assign(it, fields) : state.shop.push({ id: uid(), ...fields });
+    itemEdit = null; save(); renderWallet(); renderShop();
+    toast(it ? '礼物已修改 ✅' : '礼物已上架 ✅');
+  });
+
+  /* ================= 兑换仪式：确认 → 摇礼盒 → 开出兑换券 ================= */
+  const giftEl = $('gift');
+  let giftItem = null, giftBuy = null, giftStage = '';
+  function askBuy(it) {
+    if (!it || balance() < it.cost) return;
+    giftItem = it; giftStage = 'ask';
+    giftEl.innerHTML = `<div class="gift-card" role="alertdialog" aria-labelledby="gTitle">
+      <div class="big" aria-hidden="true">${esc(it.icon)}</div>
+      <h2 id="gTitle">「${esc(it.name)}」买到了吗？</h2>
+      <p>要付 <b>${it.cost}</b> ⭐，付完还剩 <b>${balance() - it.cost}</b> ⭐</p>
+      <div class="gift-actions"><button class="btn" data-g="cancel">还没买</button><button class="btn primary" data-g="ok">⭐ 买到了，付星星</button></div>
+    </div>`;
+    giftEl.hidden = false;
+    giftEl.querySelector('[data-g=ok]').focus();
+  }
+  function confirmBuy() {
+    const it = giftItem;
+    if (!it || balance() < it.cost) { closeGift(); return; }
+    state.buyNo = (state.buyNo || 0) + 1;
+    giftBuy = { id: uid(), no: state.buyNo, icon: it.icon, name: it.name, cost: it.cost, at: fmt(new Date()) };
+    state.buys.push(giftBuy);
+    save(); render(); renderShop();
+    giftStage = 'box'; sfxDrum();
+    giftEl.innerHTML = `<div class="rays" aria-hidden="true"></div><div class="giftstage"><button class="giftbox" data-g="open" aria-label="打开礼盒">🎁</button><p>点一下礼盒，打开它！</p></div>`;
+    giftEl.querySelector('.giftbox').focus();
+  }
+  function openBox() {
+    if (giftStage !== 'box') return;
+    giftStage = 'opening'; sfxDrum();
+    const box = giftEl.querySelector('.giftbox');
+    if (box) box.classList.add('open');
+    setTimeout(showTicket, reduceMotion ? 0 : 520);
+  }
+  function showTicket() {
+    if (giftStage !== 'opening' || !giftBuy) return;
+    giftStage = 'ticket';
+    const b = giftBuy;
+    giftEl.innerHTML = `<div class="rays" aria-hidden="true"></div><div class="ticket" role="alertdialog" aria-labelledby="tTitle">
+      <div class="stamp" aria-hidden="true">星星<br>已付</div>
+      <div class="ticket-top">
+        <div class="ticket-kicker">James机长 · 星星购物凭证</div>
+        <div class="big" aria-hidden="true">${esc(b.icon)}</div>
+        <h2 id="tTitle">${esc(b.name)}</h2>
+        <div class="ticket-meta">${dateLabel(b.at)} · ${buyNo(b)} · −${b.cost} ⭐</div>
+      </div>
+      <div class="ticket-bot"><p>这是你用努力换来的，已经记进「我的宝物」！</p><button class="btn primary" data-g="done">收好啦！</button></div>
+    </div>`;
+    sfxFanfare(); flyby(4);
+    [0, 220, 480, 800].forEach((ms, i) => setTimeout(() => burst(innerWidth * (0.2 + 0.2 * i), innerHeight * (0.3 + Math.random() * 0.2), 70, 1.3), ms));
+    giftEl.querySelector('[data-g=done]').focus();
+  }
+  function closeGift() {
+    const bought = giftStage !== 'ask' && giftBuy;
+    giftEl.hidden = true; giftEl.innerHTML = ''; giftStage = ''; giftItem = giftBuy = null;
+    if (bought && !$('shop').hidden) { shopTab = 'buys'; shopManage = false; itemEdit = null; renderShop(); }   // 回到“我的宝物”，看到刚换的礼物
+  }
+  giftEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-g]');
+    if (!b) return;
+    ({ cancel: closeGift, ok: confirmBuy, open: openBox, done: closeGift })[b.dataset.g]();
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!giftEl.hidden) { if (giftStage === 'ask' || giftStage === 'ticket') closeGift(); }
+    else if (!$('shop').hidden) closeShop();
+  });
 
   /* ================= 顶部按钮 ================= */
   const setEditing = on => { editing = on; render(); };
