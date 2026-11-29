@@ -95,7 +95,7 @@ h1 .tm{display:inline-block;margin-left:6px;padding:2px 14px 4px;background:var(
   background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 30px);opacity:.75}
 .runway-fill{position:absolute;inset:0 auto 0 0;width:calc(40px + (100% - 84px) * var(--p,0));
   background:linear-gradient(90deg,var(--sea),var(--sky));border-radius:999px 0 0 999px;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
-.runway-plane{position:absolute;top:50%;left:calc(6px + (100% - 84px) * var(--p,0));translate:0 -50%;font-size:26px;line-height:1;
+.runway-plane{position:absolute;top:50%;left:calc(6px + (100% - 84px) * var(--p,0));translate:0 -50%;font-size:26px;line-height:1.4;padding:2px 4px;margin-left:-4px;
   transition:left .7s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 .runway-plane span{display:inline-block;rotate:45deg}
 .runway-flag{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:22px}
@@ -208,8 +208,8 @@ body:not(.editing) .add{display:none}
 .scene{position:relative;z-index:0;margin-top:10px;overflow:hidden;pointer-events:none}
 .road{position:relative;height:92px;background:#5b6785;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
 .road::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;translate:0 -50%;background:repeating-linear-gradient(90deg,var(--yellow) 0 34px,transparent 34px 64px)}
-.car{position:absolute;bottom:6px;left:100%;font-size:30px;line-height:1.2;animation:drive linear infinite}
-.car.up{bottom:48px}
+.car{position:absolute;bottom:-2px;left:100%;font-size:30px;line-height:1.4;padding:6px 8px;animation:drive linear infinite}
+.car.up{bottom:40px}
 .car.c1{animation-duration:14s}
 .car.c2{animation-duration:6s;animation-delay:-2s}
 .car.c3{animation-duration:20s;animation-delay:-9s}
@@ -222,12 +222,12 @@ body:not(.editing) .add{display:none}
 .car.c10{animation-duration:9.5s;animation-delay:-0.5s}
 .car.c11{animation-duration:11s;animation-delay:-7s}
 @keyframes drive{to{translate:calc(-100vw - 80px) 0}}
-.sea{position:relative;height:104px;background:linear-gradient(180deg,#52c7f2,#2b8cff)}
+.sea{position:relative;height:112px;background:linear-gradient(180deg,#52c7f2,#2b8cff)}
 .sea::before{content:"";position:absolute;left:0;right:0;top:-1px;height:16px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='16'%3E%3Cpath d='M0 0h60v6c-10 0-10 9-20 9s-10-9-20-9S10 15 0 6z' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") repeat-x;
   animation:wave 4s linear infinite}
 @keyframes wave{to{background-position-x:60px}}
-.boat{position:absolute;top:14px;font-size:34px;line-height:1.35;animation:bob 3s ease-in-out infinite}
+.boat{position:absolute;top:2px;font-size:34px;line-height:1.5;padding:12px 10px 16px;animation:bob 3s ease-in-out infinite}
 .boat.b1{left:12%} .boat.b2{left:52%;animation-delay:-1s;font-size:40px} .boat.b3{left:84%;animation-delay:-2s}
 @keyframes bob{50%{translate:0 6px;rotate:4deg}}
 
@@ -250,7 +250,7 @@ body:not(.editing) .add{display:none}
   background:#fff;border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:26px 34px 28px;text-align:center;max-width:520px;
   animation:pop .6s cubic-bezier(.3,1.6,.5,1);
 }
-.party-emoji{font-size:84px;line-height:1.05;animation:hover 1.4s ease-in-out infinite}
+.party-emoji{font-size:84px;line-height:1.3;padding:6px 16px;display:inline-block;animation:hover 1.4s ease-in-out infinite}
 .party-card h2{margin:8px 0 6px;font-size:32px;font-weight:900}
 .party-card p{margin:0 0 18px;font-size:20px;font-weight:700;color:var(--ink-soft)}
 .party-card p b{color:var(--red);font-size:24px}
