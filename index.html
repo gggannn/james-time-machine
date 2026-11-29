@@ -405,7 +405,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   <form class="form" id="rform" novalidate>
     <h3 id="rTitle">iPad 奖励</h3>
     <div class="two">
-      <label>开始时间（可不填）
+      <label>开始时间（决定排在哪）
         <input type="time" id="rTime">
       </label>
       <label>可以看多久
@@ -528,11 +528,15 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
         <span class="wd">${DAYS[d]}</span> <span class="dt">${pd.getMonth()+1}/${pd.getDate()}</span>
         <div class="dots" aria-label="完成 ${ts.filter(t => t.done).length} / ${ts.length}">${ts.map(t => `<i class="dot${t.done ? ' on' : ''}"></i>`).join('')}</div>
       </div>`;
+      // iPad 奖励按设定的开始时间排进时间线；没设时间就放在晚上最后
+      const rwTime = rewardOf(d).time, rwHour = rwTime ? +rwTime.slice(0, 2) : 99;
+      const rwPeriod = !rwTime ? 'eve' : rwHour < 12 ? 'am' : rwHour < 18 ? 'pm' : 'eve';
       for (const p of PERIODS) {
-        const list = ts.filter(t => t.period === p.k).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+        const list = ts.filter(t => t.period === p.k).map(t => ({ time: t.time || '99', html: taskHTML(t) }));
+        if (p.k === rwPeriod) list.push({ time: rwTime || '99:99', html: rewardHTML(d) });
+        list.sort((a, b) => a.time.localeCompare(b.time));
         h += `<div class="cell ${p.k}${isToday ? ' today' : ''}" data-label="${p.icon} ${p.label}">
-          ${list.map(taskHTML).join('')}
-          ${p.k === 'eve' ? rewardHTML(d) : ''}
+          ${list.map(x => x.html).join('')}
           <button class="add" data-add="${d}|${p.k}" aria-label="给${DAYS[d]}${p.label}添加活动">＋ 添加</button>
         </div>`;
       }
