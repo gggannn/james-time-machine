@@ -187,6 +187,10 @@ body:not(.editing) .add{display:none}
   animation:shine 2.4s linear infinite,wiggle 1.8s ease-in-out infinite;
 }
 .reward.unlocked:active{translate:0 4px;box-shadow:0 0 0 var(--ink)}
+.reward.editable{border:2.5px dashed var(--ink);background:#fff;color:var(--ink)}
+.reward.editable:hover{background:#fffbe8}
+.form .checkline{display:flex;align-items:center;gap:8px;font-size:15px}
+.form .checkline input{width:20px;height:20px;accent-color:var(--sky)}
 .reward.claimed{border:2.5px solid var(--ink);background:#fff3b0;color:var(--ink)}
 @keyframes shine{to{background-position:-250% 0}}
 @keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-2deg}75%{rotate:2deg}}
@@ -318,7 +322,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   </header>
 
   <div class="bar" id="editBar" hidden>
-    <span class="grow">🔧 调整模式：点活动可以修改或删除，点「＋ 添加」加新活动。</span>
+    <span class="grow">🔧 调整模式：点活动可以修改或删除，点「＋ 添加」加新活动，点 iPad 奖励可以设定时间。</span>
     <button class="btn" id="clearChecks">🧹 清空本周打勾</button>
     <button class="btn danger" id="resetWeek">↺ 恢复默认计划</button>
     <button class="btn on" id="editDone">✓ 调整好了</button>
@@ -397,6 +401,28 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   </form>
 </dialog>
 
+<dialog id="rdlg" aria-labelledby="rTitle">
+  <form class="form" id="rform" novalidate>
+    <h3 id="rTitle">iPad 奖励</h3>
+    <div class="two">
+      <label>开始时间（可不填）
+        <input type="time" id="rTime">
+      </label>
+      <label>可以看多久
+        <input type="text" id="rDur" maxlength="10" placeholder="比如：1小时" autocomplete="off" list="durList">
+      </label>
+    </div>
+    <datalist id="durList"><option value="30分钟"><option value="45分钟"><option value="1小时"><option value="1.5小时"><option value="2小时"></datalist>
+    <label class="checkline"><input type="checkbox" id="rAll"> 这一周每天都这样设定</label>
+    <div class="err" id="rErr" role="alert"></div>
+    <div class="actions">
+      <span class="sp"></span>
+      <button type="button" class="btn" id="rCancel">取消</button>
+      <button type="submit" class="btn primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 (() => {
   'use strict';
@@ -414,7 +440,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   ];
   const ICONS = ['🤖','✏️','📚','🎬','🌳','⛰️','🧽','🚴','⚽','🏊','🎨','🎹','🧩','🛒','🍳','🧹','🛹','🪁','✈️','🚗','🚢','🚀','🦖','⭐'];
   const PRAISE = ['起飞成功！✈️','引擎全开！🏎️','乘风破浪！🚢','任务达成！⭐','火箭升空！🚀','James真棒！👍','又完成一个！💪','速度超快！⚡'];
-  const REWARD = { icon:'🎮', name:'iPad 1小时' };
+  const REWARD = { icon:'🎮', dur:'1小时' };
 
   // 默认的一周安排：[星期(0=周一), 时段, 图标, 名称, 开始时间, 时长]
   const STUDY = ['🤖','学习机·语数英','1.5小时'];
@@ -460,6 +486,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
   const week = () => state.weeks[cur] || (state.weeks[cur] = { tasks: [], claimed: {} });
   const dayTasks = d => week().tasks.filter(t => t.day === d);
+  // 每天的 iPad 奖励可以单独设定开始时间和时长
+  const rewardOf = d => { const r = (week().rewards || {})[d] || {}; const dur = r.dur || REWARD.dur; return { time: r.time || '', dur, name: 'iPad ' + dur }; };
   const dayComplete = d => { const ts = dayTasks(d); return ts.length > 0 && ts.every(t => t.done); };
 
   /* ================= 渲染 ================= */
@@ -474,11 +502,13 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   }
 
   function rewardHTML(d) {
-    const ts = dayTasks(d), left = ts.filter(t => !t.done).length;
+    const ts = dayTasks(d), left = ts.filter(t => !t.done).length, rw = rewardOf(d);
+    const name = `<span class="name">${esc(rw.name)}</span>` + (rw.time ? `<span class="hint">⏰ ${esc(showTime(rw.time))} 开始</span>` : '');
+    if (editing) return `<button class="reward editable" data-reward="${d}" aria-label="设定${DAYS[d]}的 iPad 奖励时间"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">✎ 点我设定时间</span></button>`;
     if (!ts.length) return `<div class="reward"><span class="ico">🌙</span><span class="name">自由活动</span></div>`;
-    if (left > 0) return `<div class="reward locked"><span class="ico">🔒</span><span class="name">${REWARD.name}</span><span class="hint">再完成 ${left} 个任务解锁</span></div>`;
-    if (week().claimed[d]) return `<button class="reward claimed" data-reward="${d}"><span class="ico">${REWARD.icon}</span><span class="name">${REWARD.name}</span><span class="hint">已领取 ✓</span></button>`;
-    return `<button class="reward unlocked" data-reward="${d}"><span class="ico">${REWARD.icon}</span><span class="name">${REWARD.name}</span><span class="hint">解锁啦！点我领取</span></button>`;
+    if (left > 0) return `<div class="reward locked"><span class="ico">🔒</span>${name}<span class="hint">再完成 ${left} 个任务解锁</span></div>`;
+    if (week().claimed[d]) return `<button class="reward claimed" data-reward="${d}"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">已领取 ✓</span></button>`;
+    return `<button class="reward unlocked" data-reward="${d}"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">解锁啦！点我领取</span></button>`;
   }
 
   function render() {
@@ -656,8 +686,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     if (dayComplete(t.day) && !wasComplete) {
       const allDone = w.tasks.every(x => x.done);
       setTimeout(() => allDone
-        ? party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！<br>${REWARD.icon} 今天的 <b>${REWARD.name}</b> 也解锁啦！`)
-        : party('🚀', `${DAYS[t.day]}任务全部完成！`, `${REWARD.icon} <b>${REWARD.name}</b> 解锁啦！`), 500);
+        ? party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！<br>${REWARD.icon} 今天的 <b>${esc(rewardOf(t.day).name)}</b> 也解锁啦！`)
+        : party('🚀', `${DAYS[t.day]}任务全部完成！`, `${REWARD.icon} <b>${esc(rewardOf(t.day).name)}</b> 解锁啦！`), 500);
     } else {
       toast(pick(PRAISE));
     }
@@ -678,7 +708,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const add = e.target.closest('.add');
     if (add) { const [d, p] = add.dataset.add.split('|'); openEditor(null, +d, p); return; }
     const rw = e.target.closest('[data-reward]');
-    if (rw && !editing) claimReward(+rw.dataset.reward, rw);
+    if (rw) editing ? openRewardEditor(+rw.dataset.reward) : claimReward(+rw.dataset.reward, rw);
   });
 
   /* ================= 增删改 ================= */
@@ -744,6 +774,34 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   $('fCancel').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
+  /* ================= iPad 奖励时间 ================= */
+  const rdlg = $('rdlg');
+  let rewardDay = 0;
+  function openRewardEditor(d) {
+    rewardDay = d;
+    const rw = rewardOf(d);
+    $('rTitle').textContent = `${DAYS[d]}的 iPad 奖励`;
+    $('rTime').value = rw.time;
+    $('rDur').value = rw.dur;
+    $('rAll').checked = false;
+    $('rErr').textContent = '';
+    rdlg.showModal();
+    $('rDur').focus();
+  }
+  $('rform').addEventListener('submit', e => {
+    e.preventDefault();
+    const dur = $('rDur').value.trim();
+    if (!dur) { $('rErr').textContent = '请填写时长，比如：1小时'; $('rDur').focus(); return; }
+    const w = week();
+    w.rewards = w.rewards || {};
+    const days = $('rAll').checked ? [0, 1, 2, 3, 4, 5, 6] : [rewardDay];
+    days.forEach(d => { w.rewards[d] = { time: $('rTime').value, dur }; });
+    save(); render(); rdlg.close();
+    toast('奖励时间已设定 🎮');
+  });
+  $('rCancel').addEventListener('click', () => rdlg.close());
+  rdlg.addEventListener('click', e => { if (e.target === rdlg) rdlg.close(); });
+
   /* ================= 顶部按钮 ================= */
   const setEditing = on => { editing = on; render(); };
   $('editBtn').addEventListener('click', () => setEditing(!editing));
@@ -759,7 +817,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   $('copyPrev').addEventListener('click', () => {
     const prev = state.weeks[addDays(cur, -7)];
     if (!prev) return;
-    state.weeks[cur] = { tasks: prev.tasks.map(t => ({ ...t, id: uid(), done: false })), claimed: {} };
+    state.weeks[cur] = { tasks: prev.tasks.map(t => ({ ...t, id: uid(), done: false })), claimed: {}, rewards: JSON.parse(JSON.stringify(prev.rewards || {})) };
     save(); render(); toast('已复制上一周的安排 📋');
   });
 
