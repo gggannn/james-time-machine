@@ -187,6 +187,7 @@ body:not(.editing) .add{display:none}
   animation:shine 2.4s linear infinite,wiggle 1.8s ease-in-out infinite;
 }
 .reward.unlocked:active{translate:0 4px;box-shadow:0 0 0 var(--ink)}
+.reward .when{font-variant-numeric:tabular-nums;font-size:12.5px}
 .reward.editable{border:2.5px dashed var(--ink);background:#fff;color:var(--ink)}
 .reward.editable:hover{background:#fffbe8}
 .form .checkline{display:flex;align-items:center;gap:8px;font-size:15px}
@@ -404,11 +405,18 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 <dialog id="rdlg" aria-labelledby="rTitle">
   <form class="form" id="rform" novalidate>
     <h3 id="rTitle">iPad 奖励</h3>
+    <label>时段
+      <select id="rPeriod">
+        <option value="am">✈️ 上午</option>
+        <option value="pm">🏎️ 下午</option>
+        <option value="eve">🚢 晚上</option>
+      </select>
+    </label>
     <div class="two">
-      <label>开始时间（决定排在哪）
+      <label>开始时间
         <input type="time" id="rTime">
       </label>
-      <label>可以看多久
+      <label>时长
         <input type="text" id="rDur" maxlength="10" placeholder="比如：1小时" autocomplete="off" list="durList">
       </label>
     </div>
@@ -487,7 +495,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
   const week = () => state.weeks[cur] || (state.weeks[cur] = { tasks: [], claimed: {} });
   const dayTasks = d => week().tasks.filter(t => t.day === d);
   // 每天的 iPad 奖励可以单独设定开始时间和时长
-  const rewardOf = d => { const r = (week().rewards || {})[d] || {}; const dur = r.dur || REWARD.dur; return { time: r.time || '', dur, name: 'iPad ' + dur }; };
+  const periodOfTime = t => { if (!t) return 'eve'; const h = +t.slice(0, 2); return h < 12 ? 'am' : h < 18 ? 'pm' : 'eve'; };
+  const rewardOf = d => { const r = (week().rewards || {})[d] || {}; const dur = r.dur || REWARD.dur, time = r.time || ''; return { time, dur, period: r.period || periodOfTime(time), name: 'iPad ' + dur }; };
   const dayComplete = d => { const ts = dayTasks(d); return ts.length > 0 && ts.every(t => t.done); };
 
   /* ================= 渲染 ================= */
@@ -503,7 +512,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
 
   function rewardHTML(d) {
     const ts = dayTasks(d), left = ts.filter(t => !t.done).length, rw = rewardOf(d);
-    const name = `<span class="name">${esc(rw.name)}</span>` + (rw.time ? `<span class="hint">⏰ ${esc(showTime(rw.time))} 开始</span>` : '');
+    // 和其他事项同样的格式：名称 + “开始时间 · 时长”
+    const name = `<span class="name">iPad</span><span class="hint when">${[showTime(rw.time), rw.dur].filter(Boolean).map(esc).join(' · ')}</span>`;
     if (editing) return `<button class="reward editable" data-reward="${d}" aria-label="设定${DAYS[d]}的 iPad 奖励时间"><span class="ico">${REWARD.icon}</span>${name}<span class="hint">✎ 点我设定时间</span></button>`;
     if (!ts.length) return `<div class="reward"><span class="ico">🌙</span><span class="name">自由活动</span></div>`;
     if (left > 0) return `<div class="reward locked"><span class="ico">🔒</span>${name}<span class="hint">再完成 ${left} 个任务解锁</span></div>`;
@@ -528,9 +538,8 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
         <span class="wd">${DAYS[d]}</span> <span class="dt">${pd.getMonth()+1}/${pd.getDate()}</span>
         <div class="dots" aria-label="完成 ${ts.filter(t => t.done).length} / ${ts.length}">${ts.map(t => `<i class="dot${t.done ? ' on' : ''}"></i>`).join('')}</div>
       </div>`;
-      // iPad 奖励按设定的开始时间排进时间线；没设时间就放在晚上最后
-      const rwTime = rewardOf(d).time, rwHour = rwTime ? +rwTime.slice(0, 2) : 99;
-      const rwPeriod = !rwTime ? 'eve' : rwHour < 12 ? 'am' : rwHour < 18 ? 'pm' : 'eve';
+      // iPad 奖励和其他事项一样：放在设定的时段里，并按开始时间排序；没设时间就排在该时段最后
+      const { time: rwTime, period: rwPeriod } = rewardOf(d);
       for (const p of PERIODS) {
         const list = ts.filter(t => t.period === p.k).map(t => ({ time: t.time || '99', html: taskHTML(t) }));
         if (p.k === rwPeriod) list.push({ time: rwTime || '99:99', html: rewardHTML(d) });
@@ -786,6 +795,7 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const rw = rewardOf(d);
     $('rTitle').textContent = `${DAYS[d]}的 iPad 奖励`;
     $('rTime').value = rw.time;
+    $('rPeriod').value = rw.period;
     $('rDur').value = rw.dur;
     $('rAll').checked = false;
     $('rErr').textContent = '';
@@ -799,10 +809,13 @@ dialog::backdrop{background:rgba(20,36,75,.45)}
     const w = week();
     w.rewards = w.rewards || {};
     const days = $('rAll').checked ? [0, 1, 2, 3, 4, 5, 6] : [rewardDay];
-    days.forEach(d => { w.rewards[d] = { time: $('rTime').value, dur }; });
+    days.forEach(d => { w.rewards[d] = { time: $('rTime').value, dur, period: $('rPeriod').value }; });
     save(); render(); rdlg.close();
     toast('奖励时间已设定 🎮');
   });
+  // 改开始时间时，时段自动跟着走（仍可手动再改），避免时间和所在格子对不上
+  $('rTime').addEventListener('input', () => { if ($('rTime').value) $('rPeriod').value = periodOfTime($('rTime').value); });
+  $('fTime').addEventListener('input', () => { if ($('fTime').value) $('fPeriod').value = periodOfTime($('fTime').value); });
   $('rCancel').addEventListener('click', () => rdlg.close());
   rdlg.addEventListener('click', e => { if (e.target === rdlg) rdlg.close(); });
 
