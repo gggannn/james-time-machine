@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>James的时间机器</title>
+<style>
+:root{
+  --ink:#14244b; --ink-soft:#52628c; --paper:#ffffff;
+  --sky:#2b8cff; --sky-soft:#e1f0ff; --sky-deep:#1668d6;
+  --land:#ff8a2b; --land-soft:#ffeeda; --land-deep:#d96a10;
+  --sea:#0fb5a6; --sea-soft:#d8f7f2; --sea-deep:#078a7e;
+  --red:#ff4757; --yellow:#ffc928; --green:#1fbf5c; --green-soft:#e2fbe9;
+  --r:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:"Yuanti SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#c9e6ff 0%,#e6f4ff 22%,#f6fbff 55%,#fff8e6 100%) fixed;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+/* ---------- 天空装饰 ---------- */
+.sky{position:absolute;inset:0 0 auto 0;height:300px;overflow:hidden;pointer-events:none;z-index:0}
+.cloud{position:absolute;width:120px;height:34px;background:#fff;border-radius:999px;opacity:.9;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:52px;height:52px;left:18px;top:-26px}
+.cloud::after{width:38px;height:38px;left:62px;top:-16px}
+.cloud.a{top:36px;left:-140px;animation-duration:70s}
+.cloud.b{top:120px;left:-140px;animation-duration:95s;animation-delay:-40s;transform:scale(.7)}
+.cloud.c{top:70px;left:-140px;animation-duration:120s;animation-delay:-80s;transform:scale(1.2);opacity:.7}
+@keyframes drift{to{translate:calc(100vw + 300px) 0}}
+.sky-plane{position:absolute;top:150px;left:-80px;font-size:30px;animation:drift 38s linear infinite;animation-delay:-8s}
+.sky-plane span{display:inline-block;rotate:45deg}
+.sky-heli{position:absolute;top:18px;right:4%;font-size:30px;animation:hover 3.2s ease-in-out infinite}
+@keyframes hover{50%{translate:0 10px;rotate:-4deg}}
+
+/* ---------- 布局 ---------- */
+.app{position:relative;z-index:1;max-width:1480px;margin:0 auto;padding:18px 20px 8px}
+
+.hero{
+  background:var(--paper);border:3px solid var(--ink);border-radius:26px;
+  box-shadow:0 6px 0 var(--ink);padding:16px 20px 18px;
+  display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;
+  position:relative;overflow:clip;
+}
+.hero>*{position:relative;z-index:1}
+.hero::before{ /* 赛车格子旗角标 */
+  content:"";position:absolute;right:-30px;top:-30px;width:150px;height:90px;rotate:18deg;opacity:.09;pointer-events:none;z-index:0;
+  background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/24px 24px;
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto}
+.dial{
+  flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);
+  background:radial-gradient(circle at 35% 30%,#fff 0 30%,var(--yellow) 31% 100%);
+  display:grid;place-items:center;font-size:32px;position:relative;box-shadow:0 4px 0 var(--ink);
+}
+.dial::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px dashed var(--sky);animation:spin 14s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.kicker{margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.28em;color:var(--sky-deep)}
+h1{margin:0;font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.1;letter-spacing:.02em;transform:skewX(-6deg);transform-origin:left bottom;white-space:nowrap}
+h1 .tm{display:inline-block;margin-left:6px;padding:2px 14px 4px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.btn{
+  border:2.5px solid var(--ink);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;
+  box-shadow:0 3px 0 var(--ink);transition:translate .08s,box-shadow .08s,background .15s;white-space:nowrap;
+}
+.btn:hover{background:#f2f8ff}
+.btn:active{translate:0 3px;box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--yellow)}
+.btn.primary:hover{background:#ffd651}
+.btn.on{background:var(--ink);color:#fff}
+.btn.danger{background:#ffe3e6}
+.btn.armed{background:var(--red);color:#fff}
+.btn.icon{padding:8px 11px}
+.weeknav{display:flex;align-items:center;gap:6px;background:var(--sky-soft);border:2.5px solid var(--ink);border-radius:999px;padding:3px}
+.weeknav .btn{box-shadow:none;border-width:2px;padding:5px 11px}
+.weeknav .btn:active{translate:0}
+.weeklabel{font-weight:800;font-size:15px;padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.progress{flex:1 1 100%;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.progress-text{font-weight:800;font-size:16px;white-space:nowrap}
+.progress-text b{font-size:24px;color:var(--red);font-variant-numeric:tabular-nums}
+.runway{
+  position:relative;height:38px;border-radius:999px;border:3px solid var(--ink);overflow:hidden;
+  background:#2a3a66;
+}
+.runway::before{content:"";position:absolute;left:14px;right:52px;top:50%;height:3px;translate:0 -50%;
+  background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 30px);opacity:.75}
+.runway-fill{position:absolute;inset:0 auto 0 0;width:calc(40px + (100% - 84px) * var(--p,0));
+  background:linear-gradient(90deg,var(--sea),var(--sky));border-radius:999px 0 0 999px;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
+.runway-plane{position:absolute;top:50%;left:calc(6px + (100% - 84px) * var(--p,0));translate:0 -50%;font-size:26px;line-height:1;
+  transition:left .7s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.runway-plane span{display:inline-block;rotate:45deg}
+.runway-flag{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:22px}
+
+/* ---------- 提示条 ---------- */
+.bar{margin-top:14px;padding:10px 14px;border:2.5px dashed var(--ink);border-radius:var(--r);background:#fffbe8;
+  display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-weight:700;font-size:15px}
+.bar .grow{flex:1;min-width:200px}
+
+/* ---------- 日历表格 ---------- */
+.board-wrap{overflow-x:auto;margin:14px -6px 0;padding:2px 6px 14px}
+.board{
+  display:grid;grid-auto-flow:column;grid-template-rows:auto auto auto auto;
+  grid-template-columns:52px;grid-auto-columns:minmax(112px,1fr);gap:8px;min-width:900px;
+}
+.corner{display:grid;place-items:center;font-size:26px}
+.rowhead{
+  border:2.5px solid var(--ink);border-radius:var(--r);color:#fff;font-weight:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;text-align:center;
+  box-shadow:0 4px 0 var(--ink);
+}
+.rowhead .ico{font-size:24px}
+.rowhead .lab{font-size:17px;writing-mode:vertical-rl;letter-spacing:.2em}
+.rowhead .zone{font-size:12px;background:#fff;color:var(--ink);border-radius:999px;padding:1px 7px;border:2px solid var(--ink)}
+.rowhead.am{background:var(--sky)} .rowhead.pm{background:var(--land)} .rowhead.eve{background:var(--sea)}
+
+.dayhead{
+  position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:var(--r);box-shadow:0 4px 0 var(--ink);
+  padding:8px 8px 9px;text-align:center;overflow:hidden;
+}
+.dayhead::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:var(--stripe,var(--sky))}
+.dayhead .mascot{font-size:28px;line-height:1.2;margin-top:4px;display:block}
+.dayhead .wd{font-size:20px;font-weight:900}
+.dayhead .dt{font-size:13px;color:var(--ink-soft);font-weight:700;font-variant-numeric:tabular-nums}
+.dots{display:flex;justify-content:center;gap:4px;margin-top:6px;min-height:12px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#fff;transition:background .3s,scale .3s}
+.dot.on{background:var(--yellow);scale:1.1}
+.dayhead.today{background:#fff7d1}
+.dayhead .badge{position:absolute;top:10px;right:6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;border:2px solid var(--ink)}
+.dayhead.complete{background:linear-gradient(180deg,#fff3b8,#ffe066)}
+.dayhead.complete .mascot{animation:hover 1.6s ease-in-out infinite}
+
+.cell{border-radius:var(--r);padding:7px;display:flex;flex-direction:column;gap:8px;min-height:92px}
+.cell.am{background:var(--sky-soft)} .cell.pm{background:var(--land-soft)} .cell.eve{background:var(--sea-soft)}
+.cell.today{box-shadow:inset 0 0 0 3px var(--yellow)}
+
+.task{
+  position:relative;display:block;width:100%;text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:14px;
+  padding:8px 9px 9px;box-shadow:0 4px 0 var(--ink);transition:translate .08s,box-shadow .08s,background .25s;
+  user-select:none;-webkit-user-select:none;
+}
+.task:hover{background:#f6fbff}
+.task:active{translate:0 4px;box-shadow:0 0 0 var(--ink)}
+.task .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.task .ico{font-size:26px;line-height:1}
+.task .check{
+  flex:none;width:32px;height:32px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;
+  display:grid;place-items:center;font-size:18px;font-weight:900;color:transparent;transition:background .2s,color .2s;
+}
+.task .title{display:block;margin-top:5px;font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.task .meta{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-soft);font-weight:700;font-variant-numeric:tabular-nums}
+.task.done{background:var(--green-soft)}
+.task.done .check{background:var(--green);color:#fff}
+.task.done .title{color:#17753b}
+.task.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.task.pop .check{animation:stamp .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{scale:1}35%{scale:1.1;rotate:-2deg}70%{scale:.97;rotate:1deg}100%{scale:1}}
+@keyframes stamp{0%{scale:.2;rotate:-90deg}100%{scale:1;rotate:0}}
+body.editing .task .check{background:var(--yellow);color:var(--ink);font-size:15px}
+body.editing .task{border-style:dashed}
+
+.add{
+  border:2.5px dashed var(--ink-soft);background:rgba(255,255,255,.6);border-radius:14px;padding:6px;font-weight:800;font-size:14px;color:var(--ink-soft);
+}
+.add:hover{background:#fff;color:var(--ink);border-color:var(--ink)}
+body:not(.editing) .add{display:none}
+
+.reward{
+  display:block;width:100%;text-align:center;border-radius:14px;padding:9px 6px;border:2.5px dashed #8fa0c4;background:rgba(255,255,255,.55);
+  color:var(--ink-soft);font-weight:800;
+}
+.reward .ico{font-size:26px;display:block;line-height:1.1}
+.reward .name{display:block;font-size:15px;margin-top:3px}
+.reward .hint{display:block;font-size:12px;margin-top:1px;font-weight:700}
+.reward.locked .ico{filter:grayscale(1);opacity:.6}
+.reward.unlocked{
+  border:2.5px solid var(--ink);color:var(--ink);box-shadow:0 4px 0 var(--ink);
+  background:linear-gradient(110deg,#ffd84a 0%,#fff3b0 40%,#ffd84a 60%,#ffb62e 100%) 0 0/250% 100%;
+  animation:shine 2.4s linear infinite,wiggle 1.8s ease-in-out infinite;
+}
+.reward.unlocked:active{translate:0 4px;box-shadow:0 0 0 var(--ink)}
+.reward.claimed{border:2.5px solid var(--ink);background:#fff3b0;color:var(--ink)}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-2deg}75%{rotate:2deg}}
+
+/* ---------- 海陆风景 ---------- */
+.scene{position:relative;z-index:0;margin-top:10px;overflow:hidden;pointer-events:none}
+.road{position:relative;height:54px;background:#5b6785;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;translate:0 -50%;background:repeating-linear-gradient(90deg,var(--yellow) 0 34px,transparent 34px 64px)}
+.car{position:absolute;bottom:8px;left:100%;font-size:32px;line-height:1;animation:drive linear infinite}
+.car.c1{animation-duration:13s}
+.car.c2{animation-duration:8s;animation-delay:-3s;bottom:14px}
+.car.c3{animation-duration:19s;animation-delay:-9s}
+.car.c4{animation-duration:16s;animation-delay:-13s;bottom:14px}
+@keyframes drive{to{translate:calc(-100vw - 80px) 0}}
+.sea{position:relative;height:70px;background:linear-gradient(180deg,#52c7f2,#2b8cff)}
+.sea::before{content:"";position:absolute;left:0;right:0;top:-1px;height:16px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='16'%3E%3Cpath d='M0 0h60v6c-10 0-10 9-20 9s-10-9-20-9S10 15 0 6z' fill='%23fff' opacity='.55'/%3E%3C/svg%3E") repeat-x;
+  animation:wave 4s linear infinite}
+@keyframes wave{to{background-position-x:60px}}
+.boat{position:absolute;top:8px;font-size:34px;line-height:1;animation:bob 3s ease-in-out infinite}
+.boat.b1{left:12%} .boat.b2{left:52%;animation-delay:-1s;font-size:40px} .boat.b3{left:84%;animation-delay:-2s}
+@keyframes bob{50%{translate:0 6px;rotate:4deg}}
+
+/* ---------- 庆祝 ---------- */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.toast{
+  position:fixed;left:50%;top:18px;translate:-50% -140%;z-index:55;background:var(--ink);color:#fff;font-weight:800;font-size:20px;
+  padding:10px 22px;border-radius:999px;border:3px solid #fff;box-shadow:0 6px 18px rgba(20,36,75,.3);
+  transition:translate .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none;white-space:nowrap;
+}
+.toast.show{translate:-50% 0}
+.plus{position:fixed;z-index:58;font-size:26px;font-weight:900;color:var(--red);pointer-events:none;text-shadow:0 2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff;animation:rise 1s ease-out forwards}
+@keyframes rise{from{translate:-50% -50%;opacity:1;scale:.6}30%{scale:1.3}to{translate:-50% -160px;opacity:0;scale:1}}
+.flyer{position:fixed;left:-90px;z-index:57;font-size:52px;pointer-events:none;animation:flyby linear forwards}
+.flyer span{display:inline-block}
+@keyframes flyby{to{translate:calc(100vw + 180px) var(--dy,0)}}
+
+.party{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(214,236,255,.82);backdrop-filter:blur(3px);padding:20px}
+.party-card{
+  background:#fff;border:4px solid var(--ink);border-radius:30px;box-shadow:0 10px 0 var(--ink);padding:26px 34px 28px;text-align:center;max-width:520px;
+  animation:pop .6s cubic-bezier(.3,1.6,.5,1);
+}
+.party-emoji{font-size:84px;line-height:1.05;animation:hover 1.4s ease-in-out infinite}
+.party-card h2{margin:8px 0 6px;font-size:32px;font-weight:900}
+.party-card p{margin:0 0 18px;font-size:20px;font-weight:700;color:var(--ink-soft)}
+.party-card p b{color:var(--red);font-size:24px}
+.party-card .btn{font-size:20px;padding:10px 30px}
+
+/* ---------- 编辑弹窗 ---------- */
+dialog{border:3px solid var(--ink);border-radius:24px;padding:0;box-shadow:0 8px 0 var(--ink);width:min(460px,calc(100vw - 28px));color:var(--ink);font:inherit}
+dialog::backdrop{background:rgba(20,36,75,.45)}
+.form{padding:18px 20px 20px;display:grid;gap:12px}
+.form h3{margin:0;font-size:22px;font-weight:900}
+.form label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.form input[type=text],.form input[type=time],.form select{
+  font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:9px 11px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;width:100%;
+}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.icons{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.icons label{display:block}
+.icons input{position:absolute;opacity:0;pointer-events:none}
+.icons span{display:grid;place-items:center;font-size:22px;aspect-ratio:1;border:2.5px solid transparent;border-radius:10px;background:#f1f6ff;cursor:pointer}
+.icons input:checked+span{border-color:var(--ink);background:var(--yellow)}
+.icons input:focus-visible+span{outline:3px solid var(--sky)}
+.form .err{color:var(--red);font-weight:800;font-size:14px;min-height:1em;margin:-4px 0}
+.form .actions{display:flex;gap:8px;align-items:center;margin-top:2px}
+.form .actions .sp{flex:1}
+
+@media (max-width:1180px){
+  .task .title{font-size:15px}
+  .task .ico{font-size:23px}
+  .task .check{width:29px;height:29px;font-size:16px}
+  .cell{padding:6px}.task{padding:7px 8px 8px}
+}
+/* ---------- 小屏：按天竖排 ---------- */
+@media (max-width:760px){
+  .app{padding:12px 12px 4px}
+  .hero{padding:14px}
+  .controls{justify-content:flex-start}
+  .progress{grid-template-columns:1fr}
+  h1{white-space:normal}
+  .board{display:block;min-width:0}
+  .corner,.rowhead{display:none}
+  .dayhead{margin-top:16px;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;text-align:left;padding:12px 10px 8px}
+  .dayhead .mascot{margin:0}.dots{margin:0;justify-content:flex-end}
+  .dayhead .badge{position:static}
+  .cell{margin-top:6px;min-height:0}
+  .cell::before{content:attr(data-label);font-size:13px;font-weight:800;color:var(--ink-soft)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="cloud a"></div><div class="cloud b"></div><div class="cloud c"></div>
+  <div class="sky-plane"><span>✈️</span></div>
+  <div class="sky-heli">🚁</div>
+</div>
+
+<main class="app">
+  <header class="hero">
+    <div class="brand">
+      <div class="dial" aria-hidden="true">🚀</div>
+      <div>
+        <p class="kicker">海 · 陆 · 空　全速前进</p>
+        <h1>James的<span class="tm">时间机器</span></h1>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="weeknav">
+        <button class="btn" id="prevWeek" aria-label="上一周">◀</button>
+        <span class="weeklabel" id="weekLabel"></span>
+        <button class="btn" id="nextWeek" aria-label="下一周">▶</button>
+      </div>
+      <button class="btn icon" id="soundBtn" aria-label="声音开关">🔊</button>
+      <button class="btn primary" id="editBtn">🔧 调整计划</button>
+    </div>
+    <div class="progress">
+      <div class="progress-text">本周任务 <b id="doneNum">0</b> / <span id="totalNum">0</span>　<span id="cheer"></span></div>
+      <div class="runway" id="runway" role="progressbar" aria-label="本周完成进度" aria-valuemin="0" aria-valuemax="100">
+        <div class="runway-fill"></div>
+        <span class="runway-plane"><span>✈️</span></span>
+        <span class="runway-flag">🏁</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bar" id="editBar" hidden>
+    <span class="grow">🔧 调整模式：点活动可以修改或删除，点「＋ 添加」加新活动。</span>
+    <button class="btn" id="clearChecks">🧹 清空本周打勾</button>
+    <button class="btn danger" id="resetWeek">↺ 恢复默认计划</button>
+    <button class="btn on" id="editDone">✓ 调整好了</button>
+  </div>
+
+  <div class="bar" id="emptyBar" hidden>
+    <span class="grow">🛫 这一周还没有安排，要怎么开始？</span>
+    <button class="btn primary" id="copyPrev">📋 复制上一周的安排</button>
+    <button class="btn" id="useDefault">✨ 使用默认计划</button>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+</main>
+
+<footer class="scene" aria-hidden="true">
+  <div class="road">
+    <span class="car c1">🚗</span><span class="car c2">🏎️</span><span class="car c3">🚌</span><span class="car c4">🚒</span>
+  </div>
+  <div class="sea">
+    <span class="boat b1">⛵</span><span class="boat b2">🚢</span><span class="boat b3">🚤</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="party" id="party" hidden>
+  <div class="party-card" role="alertdialog" aria-labelledby="partyTitle">
+    <div class="party-emoji" id="partyEmoji">🚀</div>
+    <h2 id="partyTitle"></h2>
+    <p id="partyText"></p>
+    <button class="btn primary" id="partyOk">太棒了！</button>
+  </div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form class="form" id="form" novalidate>
+    <h3 id="dlgTitle">添加活动</h3>
+    <label>活动名称
+      <input type="text" id="fTitle" maxlength="20" placeholder="比如：去公园" autocomplete="off">
+    </label>
+    <div>
+      <div style="font-weight:800;font-size:14px;margin-bottom:4px">图标</div>
+      <div class="icons" id="fIcons"></div>
+    </div>
+    <div class="two">
+      <label>哪一天
+        <select id="fDay"></select>
+      </label>
+      <label>时段
+        <select id="fPeriod">
+          <option value="am">✈️ 上午</option>
+          <option value="pm">🏎️ 下午</option>
+          <option value="eve">🚢 晚上</option>
+        </select>
+      </label>
+    </div>
+    <div class="two">
+      <label>开始时间
+        <input type="time" id="fTime">
+      </label>
+      <label>时长
+        <input type="text" id="fDur" maxlength="10" placeholder="比如：1小时" autocomplete="off">
+      </label>
+    </div>
+    <div class="err" id="fErr" role="alert"></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="fDelete">🗑 删除</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="fCancel">取消</button>
+      <button type="submit" class="btn primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= 基础数据 ================= */
+  const STORE_KEY = 'time-machine-v1';
+  const SEED_WEEK = '2026-11-30';           // 默认计划所在的那一周（周一）
+  const DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+  const MASCOTS = ['✈️','🚗','🚢','🚁','🏎️','🚀','⛵'];
+  const STRIPES = ['var(--sky)','var(--land)','var(--sea)','var(--sky)','var(--land)','var(--red)','var(--sea)'];
+  const PERIODS = [
+    { k:'am',  label:'上午', zone:'空', icon:'✈️', time:'09:00' },
+    { k:'pm',  label:'下午', zone:'陆', icon:'🏎️', time:'15:00' },
+    { k:'eve', label:'晚上', zone:'海', icon:'🚢', time:'19:00' },
+  ];
+  const ICONS = ['🤖','✏️','📚','🎬','🌳','⛰️','🧽','🚴','⚽','🏊','🎨','🎹','🧩','🛒','🍳','🧹','🛹','🪁','✈️','🚗','🚢','🚀','🦖','⭐'];
+  const PRAISE = ['起飞成功！✈️','引擎全开！🏎️','乘风破浪！🚢','任务达成！⭐','火箭升空！🚀','James真棒！👍','又完成一个！💪','速度超快！⚡'];
+  const REWARD = { icon:'🎮', name:'iPad 1小时' };
+
+  // 默认的一周安排：[星期(0=周一), 时段, 图标, 名称, 开始时间, 时长]
+  const STUDY = ['🤖','学习机·语数英','1.5小时'];
+  const HOMEWORK = ['✏️','写作业','1小时'];
+  const DEFAULT_PLAN = [
+    [0,'am',...STUDY.slice(0,2),'09:00',STUDY[2]], [0,'am',...HOMEWORK.slice(0,2),'10:45',HOMEWORK[2]], [0,'pm','📚','去图书馆','14:30','2小时'],
+    [1,'am',...STUDY.slice(0,2),'09:00',STUDY[2]], [1,'am',...HOMEWORK.slice(0,2),'10:45',HOMEWORK[2]], [1,'pm','🚴','骑车','15:30','1小时'],
+    [2,'am',...STUDY.slice(0,2),'09:00',STUDY[2]], [2,'am',...HOMEWORK.slice(0,2),'10:45',HOMEWORK[2]], [2,'pm','🌳','去公园','15:00','2小时'],
+    [3,'am',...STUDY.slice(0,2),'09:00',STUDY[2]], [3,'am',...HOMEWORK.slice(0,2),'10:45',HOMEWORK[2]], [3,'pm','📚','去图书馆','14:30','2小时'],
+    [4,'am',...STUDY.slice(0,2),'09:00',STUDY[2]], [4,'am',...HOMEWORK.slice(0,2),'10:45',HOMEWORK[2]], [4,'pm','🧽','自助洗车','15:00','1小时'],
+    [5,'am','⛰️','爬山','08:30','半天'],            [5,'pm',...STUDY.slice(0,2),'14:30',STUDY[2]],   [5,'pm',...HOMEWORK.slice(0,2),'16:15',HOMEWORK[2]],
+    [6,'am',...STUDY.slice(0,2),'09:00',STUDY[2]], [6,'am',...HOMEWORK.slice(0,2),'10:45',HOMEWORK[2]], [6,'pm','🎬','看电影','14:30','2小时'],
+  ];
+
+  /* ================= 工具 ================= */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
+  const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay()+6)%7); return fmt(x); };
+  const md = s => { const d = parse(s); return `${d.getMonth()+1}月${d.getDate()}日`; };
+  const showTime = t => t ? t.replace(/^0/, '') : '';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================= 状态与存储 ================= */
+  const seedTasks = () => DEFAULT_PLAN.map(([day, period, icon, title, time, dur]) => ({ id: uid(), day, period, icon, title, time, dur, done: false }));
+
+  let state = { weeks: {}, sound: true };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (raw && typeof raw === 'object' && raw.weeks) state = raw;
+  } catch (e) { /* 存储读不到就用默认 */ }
+  if (!state.weeks[SEED_WEEK]) state.weeks[SEED_WEEK] = { tasks: seedTasks(), claimed: {} };
+
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+  let cur = mondayOf(new Date());
+  if (cur < SEED_WEEK) cur = SEED_WEEK;
+  let editing = false;
+
+  const week = () => state.weeks[cur] || (state.weeks[cur] = { tasks: [], claimed: {} });
+  const dayTasks = d => week().tasks.filter(t => t.day === d);
+  const dayComplete = d => { const ts = dayTasks(d); return ts.length > 0 && ts.every(t => t.done); };
+
+  /* ================= 渲染 ================= */
+  const board = $('board');
+
+  function taskHTML(t) {
+    const meta = [showTime(t.time), t.dur].filter(Boolean).map(esc).join(' · ');
+    return `<button class="task${t.done ? ' done' : ''}" data-id="${esc(t.id)}" ${editing ? `aria-label="修改：${esc(t.title)}"` : `role="checkbox" aria-checked="${t.done}"`}>
+      <span class="top"><span class="ico">${esc(t.icon)}</span><span class="check" aria-hidden="true">${editing ? '✎' : '✓'}</span></span>
+      <span class="title">${esc(t.title)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}
+    </button>`;
+  }
+
+  function rewardHTML(d) {
+    const ts = dayTasks(d), left = ts.filter(t => !t.done).length;
+    if (!ts.length) return `<div class="reward"><span class="ico">🌙</span><span class="name">自由活动</span></div>`;
+    if (left > 0) return `<div class="reward locked"><span class="ico">🔒</span><span class="name">${REWARD.name}</span><span class="hint">再完成 ${left} 个任务解锁</span></div>`;
+    if (week().claimed[d]) return `<button class="reward claimed" data-reward="${d}"><span class="ico">${REWARD.icon}</span><span class="name">${REWARD.name}</span><span class="hint">已领取 ✓</span></button>`;
+    return `<button class="reward unlocked" data-reward="${d}"><span class="ico">${REWARD.icon}</span><span class="name">${REWARD.name}</span><span class="hint">解锁啦！点我领取</span></button>`;
+  }
+
+  function render() {
+    const w = week(), today = fmt(new Date());
+    document.body.classList.toggle('editing', editing);
+    $('weekLabel').textContent = `${md(cur)} – ${md(addDays(cur, 6))}`;
+
+    let h = `<div class="corner" aria-hidden="true">🧭</div>` +
+      PERIODS.map(p => `<div class="rowhead ${p.k}"><span class="ico">${p.icon}</span><span class="lab">${p.label}</span><span class="zone">${p.zone}</span></div>`).join('');
+
+    for (let d = 0; d < 7; d++) {
+      const date = addDays(cur, d), isToday = date === today, ts = dayTasks(d), complete = dayComplete(d);
+      const pd = parse(date);
+      h += `<div class="dayhead${isToday ? ' today' : ''}${complete ? ' complete' : ''}" style="--stripe:${STRIPES[d]}">
+        ${isToday ? '<span class="badge">今天</span>' : ''}
+        <span class="mascot" aria-hidden="true">${complete ? '🏆' : MASCOTS[d]}</span>
+        <span class="wd">${DAYS[d]}</span> <span class="dt">${pd.getMonth()+1}/${pd.getDate()}</span>
+        <div class="dots" aria-label="完成 ${ts.filter(t => t.done).length} / ${ts.length}">${ts.map(t => `<i class="dot${t.done ? ' on' : ''}"></i>`).join('')}</div>
+      </div>`;
+      for (const p of PERIODS) {
+        const list = ts.filter(t => t.period === p.k).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+        h += `<div class="cell ${p.k}${isToday ? ' today' : ''}" data-label="${p.icon} ${p.label}">
+          ${list.map(taskHTML).join('')}
+          ${p.k === 'eve' ? rewardHTML(d) : ''}
+          <button class="add" data-add="${d}|${p.k}" aria-label="给${DAYS[d]}${p.label}添加活动">＋ 添加</button>
+        </div>`;
+      }
+    }
+    board.innerHTML = h;
+
+    const total = w.tasks.length, done = w.tasks.filter(t => t.done).length, p = total ? done / total : 0;
+    $('doneNum').textContent = done;
+    $('totalNum').textContent = total;
+    $('runway').style.setProperty('--p', p);
+    $('runway').setAttribute('aria-valuenow', Math.round(p * 100));
+    $('cheer').textContent = !total ? '' : p === 1 ? '🏆 全部通关！' : p >= .75 ? '🔥 马上到终点！' : p >= .4 ? '🚀 飞得好快！' : p > 0 ? '💪 继续加油！' : '🛫 准备起飞！';
+
+    $('editBtn').classList.toggle('on', editing);
+    $('editBtn').textContent = editing ? '✓ 调整好了' : '🔧 调整计划';
+    $('editBar').hidden = !editing;
+    $('emptyBar').hidden = total > 0;
+    const prev = state.weeks[addDays(cur, -7)];
+    $('copyPrev').hidden = !(prev && prev.tasks.length);
+    $('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+  }
+
+  /* ================= 声音 ================= */
+  let ac = null;
+  function tone(freq, at, dur, type = 'triangle', vol = 0.16) {
+    if (!state.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(ac.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  const sfxCheck = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.22));
+  const sfxUncheck = () => tone(260, 0, 0.12, 'sine', 0.08);
+  const sfxFanfare = () => {
+    [523, 523, 523, 659, 784, 1047].forEach((f, i) => tone(f, [0, .12, .24, .36, .5, .66][i], i === 5 ? 0.7 : 0.16, 'square', 0.09));
+    [523, 659, 784].forEach(f => tone(f, 0.66, 0.8, 'triangle', 0.1));
+  };
+
+  /* ================= 彩带 ================= */
+  const cv = $('fx'), ctx = cv.getContext('2d');
+  const COLORS = ['#2b8cff', '#ff4757', '#ffc928', '#0fb5a6', '#ff8a2b', '#7c5cff', '#1fbf5c'];
+  const EMO = ['✈️', '🚗', '🚀', '⭐', '🚢', '🏎️'];
+  let parts = [], raf = 0;
+  function sizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvas(); addEventListener('resize', sizeCanvas);
+
+  function burst(x, y, n = 60, power = 1) {
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = (3 + Math.random() * 8) * power;
+      parts.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 5 * power,
+        rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+        size: 6 + Math.random() * 7, color: pick(COLORS),
+        emoji: Math.random() < .12 ? pick(EMO) : null, life: 90 + Math.random() * 50,
+      });
+    }
+    if (!raf) { lastTick = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  let lastTick = 0;
+  function tick(now) {
+    // 按真实时间推进（k=1 相当于 60 帧/秒的一帧），帧率低的设备上彩带也会按时落完
+    const k = Math.min(6, Math.max(0.5, (now - lastTick) / 16.67)); lastTick = now;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+    for (const p of parts) {
+      p.vy += 0.28 * k; p.vx *= Math.pow(0.985, k); p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k; p.life -= k;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 25));
+      if (p.emoji) { ctx.font = `${p.size * 2.4}px serif`; ctx.textAlign = 'center'; ctx.fillText(p.emoji, 0, 0); }
+      else { ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); }
+      ctx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+  }
+
+  function plusOne(x, y) {
+    if (reduceMotion) return;
+    const el = document.createElement('div');
+    el.className = 'plus'; el.textContent = '+1 ⭐'; el.style.left = x + 'px'; el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+
+  const FLYERS = [['✈️', 'rotate(45deg)'], ['🚀', 'rotate(45deg)'], ['🏎️', 'scaleX(-1)'], ['🚗', 'scaleX(-1)'], ['🚁', 'scaleX(-1)'], ['🚤', 'scaleX(-1)']];
+  function flyby(count = 5) {
+    if (reduceMotion) return;
+    for (let i = 0; i < count; i++) {
+      const [e, tf] = FLYERS[i % FLYERS.length], el = document.createElement('div');
+      el.className = 'flyer';
+      el.innerHTML = `<span style="transform:${tf}">${e}</span>`;
+      el.style.top = (8 + Math.random() * 74) + 'vh';
+      el.style.setProperty('--dy', (Math.random() * 120 - 60) + 'px');
+      el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+      el.style.animationDelay = (i * 0.22) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  let partyTimer = 0;
+  function party(emoji, title, html) {
+    $('partyEmoji').textContent = emoji;
+    $('partyTitle').textContent = title;
+    $('partyText').innerHTML = html;
+    $('party').hidden = false;
+    sfxFanfare(); flyby(6);
+    [0, 250, 500, 800, 1150].forEach((ms, i) => setTimeout(() => burst(innerWidth * (0.15 + 0.175 * i), innerHeight * (0.3 + Math.random() * 0.2), 70, 1.3), ms));
+    clearTimeout(partyTimer);
+    partyTimer = setTimeout(closeParty, 7000);
+    $('partyOk').focus();
+  }
+  function closeParty() { clearTimeout(partyTimer); $('party').hidden = true; }
+  $('partyOk').addEventListener('click', closeParty);
+  $('party').addEventListener('click', e => { if (e.target === $('party')) closeParty(); });
+
+  /* ================= 打勾 ================= */
+  function toggleTask(id, el) {
+    const w = week(), t = w.tasks.find(x => x.id === id);
+    if (!t) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const wasComplete = dayComplete(t.day);
+    t.done = !t.done;
+    if (!t.done) delete w.claimed[t.day];
+    save(); render();
+
+    const fresh = board.querySelector(`.task[data-id="${CSS.escape(id)}"]`);
+    if (fresh) fresh.focus({ preventScroll: true });
+    if (!t.done) { sfxUncheck(); return; }
+
+    if (fresh) fresh.classList.add('pop');
+    burst(cx, cy, 60); plusOne(cx, cy); sfxCheck();
+    if (dayComplete(t.day) && !wasComplete) {
+      const allDone = w.tasks.every(x => x.done);
+      setTimeout(() => allDone
+        ? party('🏆', '本周全部通关！', `James机长完成了这一周的<b>所有任务</b>！<br>${REWARD.icon} 今天的 <b>${REWARD.name}</b> 也解锁啦！`)
+        : party('🚀', `${DAYS[t.day]}任务全部完成！`, `${REWARD.icon} <b>${REWARD.name}</b> 解锁啦！`), 500);
+    } else {
+      toast(pick(PRAISE));
+    }
+  }
+
+  function claimReward(d, el) {
+    const w = week();
+    if (!dayComplete(d)) return;
+    const r = el.getBoundingClientRect();
+    if (w.claimed[d]) { delete w.claimed[d]; }
+    else { w.claimed[d] = true; burst(r.left + r.width / 2, r.top + r.height / 2, 80, 1.1); sfxCheck(); toast('🎮 iPad 时间到！好好享受～'); }
+    save(); render();
+  }
+
+  board.addEventListener('click', e => {
+    const task = e.target.closest('.task');
+    if (task) { editing ? openEditor(task.dataset.id) : toggleTask(task.dataset.id, task); return; }
+    const add = e.target.closest('.add');
+    if (add) { const [d, p] = add.dataset.add.split('|'); openEditor(null, +d, p); return; }
+    const rw = e.target.closest('[data-reward]');
+    if (rw && !editing) claimReward(+rw.dataset.reward, rw);
+  });
+
+  /* ================= 增删改 ================= */
+  const dlg = $('dlg');
+  let editId = null;
+
+  function twoStep(btn, fn) {
+    const label = btn.textContent; let armed = false, timer = 0;
+    const reset = () => { armed = false; clearTimeout(timer); btn.textContent = label; btn.classList.remove('armed'); };
+    btn.addEventListener('click', () => {
+      if (!armed) { armed = true; btn.textContent = '再点一次确认'; btn.classList.add('armed'); timer = setTimeout(reset, 3000); }
+      else { reset(); fn(); }
+    });
+    return reset;
+  }
+
+  function openEditor(id, day = 0, period = 'pm') {
+    const t = id ? week().tasks.find(x => x.id === id) : null;
+    editId = t ? t.id : null;
+    $('dlgTitle').textContent = t ? '修改活动' : '添加活动';
+    $('fTitle').value = t ? t.title : '';
+    $('fDay').innerHTML = DAYS.map((n, i) => `<option value="${i}">${n}（${md(addDays(cur, i))}）</option>`).join('');
+    $('fDay').value = t ? t.day : day;
+    $('fPeriod').value = t ? t.period : period;
+    $('fTime').value = t ? (t.time || '') : PERIODS.find(p => p.k === period).time;
+    $('fDur').value = t ? (t.dur || '') : '1小时';
+    const sel = t ? t.icon : '⭐';
+    const icons = ICONS.includes(sel) ? ICONS : [sel, ...ICONS.slice(0, -1)];
+    $('fIcons').innerHTML = icons.map(i => `<label><input type="radio" name="icon" value="${esc(i)}"${i === sel ? ' checked' : ''} aria-label="${esc(i)}"><span>${esc(i)}</span></label>`).join('');
+    $('fErr').textContent = '';
+    $('fDelete').hidden = !t;
+    resetDelete();
+    dlg.showModal();
+    $('fTitle').focus();
+  }
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('fTitle').value.trim();
+    if (!title) { $('fErr').textContent = '请先填写活动名称'; $('fTitle').focus(); return; }
+    const w = week();
+    const data = {
+      title, icon: (document.querySelector('#fIcons input:checked') || {}).value || '⭐',
+      day: +$('fDay').value, period: $('fPeriod').value, time: $('fTime').value, dur: $('fDur').value.trim(),
+    };
+    const t = editId && w.tasks.find(x => x.id === editId);
+    if (t) {
+      const oldDay = t.day;
+      Object.assign(t, data);
+      if (oldDay !== t.day) { delete w.claimed[oldDay]; delete w.claimed[t.day]; }
+    } else {
+      w.tasks.push({ id: uid(), done: false, ...data });
+      delete w.claimed[data.day];   // 新增了任务，当天奖励要重新解锁
+    }
+    save(); render(); dlg.close();
+    toast(t ? '已修改 ✅' : '已添加 ✅');
+  });
+  const resetDelete = twoStep($('fDelete'), () => {
+    const w = week();
+    w.tasks = w.tasks.filter(x => x.id !== editId);
+    save(); render(); dlg.close(); toast('已删除 🗑');
+  });
+  $('fCancel').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  /* ================= 顶部按钮 ================= */
+  const setEditing = on => { editing = on; render(); };
+  $('editBtn').addEventListener('click', () => setEditing(!editing));
+  $('editDone').addEventListener('click', () => setEditing(false));
+  $('prevWeek').addEventListener('click', () => { cur = addDays(cur, -7); render(); });
+  $('nextWeek').addEventListener('click', () => { cur = addDays(cur, 7); render(); });
+  $('soundBtn').addEventListener('click', () => { state.sound = !state.sound; save(); render(); if (state.sound) sfxCheck(); });
+
+  const applyDefault = () => { state.weeks[cur] = { tasks: seedTasks(), claimed: {} }; save(); render(); toast('默认计划已就位 🛫'); };
+  twoStep($('resetWeek'), applyDefault);
+  twoStep($('clearChecks'), () => { const w = week(); w.tasks.forEach(t => t.done = false); w.claimed = {}; save(); render(); toast('打勾已清空 🧹'); });
+  $('useDefault').addEventListener('click', applyDefault);
+  $('copyPrev').addEventListener('click', () => {
+    const prev = state.weeks[addDays(cur, -7)];
+    if (!prev) return;
+    state.weeks[cur] = { tasks: prev.tasks.map(t => ({ ...t, id: uid(), done: false })), claimed: {} };
+    save(); render(); toast('已复制上一周的安排 📋');
+  });
+
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
